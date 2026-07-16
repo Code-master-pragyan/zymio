@@ -2,6 +2,8 @@
 
 Zymio is a modern, social recipe and food discovery platform. It provides users with an interactive feed, recipe exploration, profile management, and AI-powered recommendations.
 
+This repository is structured as a mono-repo containing both the frontend application and the backend API.
+
 ## 🚀 Features
 
 - **Social Feed:** Discover new recipes and culinary creations from the community.
@@ -12,45 +14,74 @@ Zymio is a modern, social recipe and food discovery platform. It provides users 
 - **User Profiles:** Manage your culinary journey and saved recipes.
 - **Responsive Design:** Beautiful and modern UI built with Tailwind CSS.
 
+## 📁 Project Structure
+
+```text
+zymio/
+├── frontend/       # React 19 + Vite frontend application
+└── backend/        # Express + MongoDB backend API
+```
+
 ## 🛠️ Tech Stack
 
-- **Frontend Framework:** [React 19](https://react.dev/)
-- **Build Tool:** [Vite](https://vitejs.dev/)
-- **Routing:** [React Router v7](https://reactrouter.com/)
-- **Styling:** [Tailwind CSS v4](https://tailwindcss.com/)
-- **Icons:** [Lucide React](https://lucide.dev/)
-- **Linting:** [Oxlint](https://oxc.rs/docs/guide/usage/linter)
+**Frontend:**
+- [React 19](https://react.dev/)
+- [Vite](https://vitejs.dev/)
+- [React Router v7](https://reactrouter.com/)
+- [Tailwind CSS v4](https://tailwindcss.com/)
+- [Lucide React](https://lucide.dev/)
+
+**Backend:**
+- Node.js & Express
+- MongoDB & Mongoose
+- JSON Web Tokens (JWT) for authentication
 
 ## 📦 Getting Started
 
 ### Prerequisites
 
 - Node.js (v18 or higher recommended)
-- npm or yarn
+- MongoDB instance (local or Atlas)
 
-### Installation
+### Environment Variables
 
-1. Clone the repository:
+**Backend (`backend/.env`):**
+Create a `.env` file in the `backend` directory based on `backend/.env.example`.
+```env
+PORT=5000
+NODE_ENV=development
+MONGODB_URI=mongodb://localhost:27017/zymio
+JWT_SECRET=your_jwt_secret_here
+CLIENT_URL=http://localhost:5173
+```
+
+**Frontend (`frontend/.env`):**
+Create a `.env` file in the `frontend` directory.
+```env
+VITE_API_URL=http://localhost:5000/api
+```
+
+### Installation & Running
+
+1. **Clone the repository:**
    ```bash
    git clone <your-repo-url>
    cd zymio
    ```
 
-2. Install dependencies:
+2. **Start the Backend:**
    ```bash
+   cd backend
    npm install
-   ```
-
-3. Start the development server:
-   ```bash
    npm run dev
    ```
+   The backend will run on `http://localhost:5000`.
 
-4. Open your browser and navigate to `http://localhost:5173`.
-
-## 📜 Scripts
-
-- `npm run dev`: Starts the local development server.
-- `npm run build`: Builds the app for production.
-- `npm run preview`: Previews the production build locally.
-- `npm run lint`: Runs the Oxlint linter to check for code issues.
+3. **Start the Frontend:**
+   Open a new terminal window:
+   ```bash
+   cd frontend
+   npm install
+   npm run dev
+   ```
+   The frontend will run on `http://localhost:5173`.
