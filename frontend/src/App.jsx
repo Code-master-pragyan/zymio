@@ -1,29 +1,27 @@
 import React, { useState } from "react";
 import { Routes, Route } from "react-router-dom";
+import { Toaster, ToastBar, toast } from "react-hot-toast";
 import { Navbar } from "./components/layout/Navbar";
 import { PageContainer } from "./components/layout/PageContainer";
 import { Sidebar } from "./components/layout/Sidebar";
 import { Feed } from "./components/feed/Feed";
-import { UserNavigation } from "./components/sidebar/UserNavigation";
-import { ZymioAICard } from "./components/sidebar/ZymioAICard";
-import { TrendingSection } from "./components/sidebar/TrendingSection";
 import { AppLoader } from "./components/loader/AppLoader";
-import { Skeleton } from "./components/ui/Skeleton";
 import { Login } from "./pages/auth/Login";
 import { Register } from "./pages/auth/Register";
 import { Profile } from "./pages/profile/Profile";
 import { Recipes } from "./pages/recipes/Recipes";
 import { RecipeDetail } from "./pages/recipes/RecipeDetail";
+import { PostRecipe } from "./pages/recipes/PostRecipe";
 import { AboutUs } from "./pages/about/AboutUs";
+import { AuthProvider } from "./context/AuthContext";
+import { AuthGuard } from "./components/layout/AuthGuard";
 
 function App() {
   const [loading, setLoading] = useState(true);
   const [showContent, setShowContent] = useState(false);
 
-  // When AppLoader finishes
   const handleLoaderFinish = () => {
     setLoading(false);
-    // Show content with a slight delay or directly
     setShowContent(true);
   };
 
@@ -44,43 +42,119 @@ function App() {
               <div className="w-full h-full overflow-y-auto feed-scrollbar pr-4 pb-8">
                 <Feed />
               </div>
-              
-              <Sidebar className="h-full overflow-y-auto no-scrollbar pr-2 pb-8">
-                <UserNavigation />
-                <ZymioAICard />
-                <TrendingSection />
-              </Sidebar>
+              <Sidebar className="h-full overflow-y-auto no-scrollbar pr-2 pb-8" />
             </PageContainer>
           } />
+          
           <Route path="/recipes" element={
             <div className="flex-1 min-h-0 overflow-y-auto feed-scrollbar">
               <Recipes />
             </div>
           } />
+          
           <Route path="/recipes/:id" element={
             <div className="flex-1 min-h-0 overflow-y-auto feed-scrollbar">
               <RecipeDetail />
             </div>
           } />
+          
           <Route path="/about" element={
             <div className="flex-1 min-h-0 overflow-y-auto feed-scrollbar">
               <AboutUs />
             </div>
           } />
-          <Route path="/profile" element={<Profile />} />
+          
+          {/* Protected Routes */}
+          <Route path="/profile" element={
+            <AuthGuard>
+              <Profile />
+            </AuthGuard>
+          } />
+
+          {/* Public Profile Route */}
+          <Route path="/profile/:id" element={
+            <Profile />
+          } />
+          
+          <Route path="/saved" element={
+            <AuthGuard>
+              <div className="flex-1 min-h-0 overflow-y-auto p-8 text-center text-text-secondary">Saved Recipes Coming Soon</div>
+            </AuthGuard>
+          } />
+          
+          <Route path="/settings" element={
+            <AuthGuard>
+              <div className="flex-1 min-h-0 overflow-y-auto p-8 text-center text-text-secondary">Settings Coming Soon</div>
+            </AuthGuard>
+          } />
+          
+          <Route path="/post-recipe" element={
+            <AuthGuard>
+              <PostRecipe />
+            </AuthGuard>
+          } />
+          
+          <Route path="/edit-recipe/:id" element={
+            <AuthGuard>
+              <PostRecipe />
+            </AuthGuard>
+          } />
+          
         </Routes>
       </div>
     </div>
   );
 
   return (
-    <Routes>
-      <Route path="/login" element={<Login />} />
-      <Route path="/register" element={<Register />} />
-      <Route path="/*" element={<MainApp />} />
-    </Routes>
+    <AuthProvider>
+      <Toaster 
+        position="top-center"
+        containerStyle={{
+          top: 64, // Below navbar (assuming 64px height)
+          left: 0,
+          right: 0,
+          padding: 0,
+        }}
+        toastOptions={{
+          style: {
+            width: '100%',
+            maxWidth: '100%',
+            borderRadius: 0,
+            margin: 0,
+            opacity: 0.9,
+            display: 'flex',
+            justifyContent: 'space-between',
+          },
+        }}
+      >
+        {(t) => (
+          <ToastBar toast={t}>
+            {({ icon, message }) => (
+              <div className="flex items-center justify-between w-full px-4">
+                <div className="flex items-center gap-2">
+                  {icon}
+                  {message}
+                </div>
+                {t.type !== 'loading' && (
+                  <button 
+                    onClick={() => toast.dismiss(t.id)} 
+                    className="ml-4 p-1 hover:bg-black/10 rounded cursor-pointer"
+                  >
+                    ✕
+                  </button>
+                )}
+              </div>
+            )}
+          </ToastBar>
+        )}
+      </Toaster>
+      <Routes>
+        <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<Register />} />
+        <Route path="/*" element={<MainApp />} />
+      </Routes>
+    </AuthProvider>
   );
 }
 
 export default App;
-

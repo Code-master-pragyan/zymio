@@ -10,7 +10,7 @@ const suggestions = [
 
 export function ZymioAICard() {
   return (
-    <div className="flex flex-col rounded-xl border border-primary/20 bg-gradient-to-b from-orange-50/50 to-surface p-5 shadow-sm relative overflow-hidden">
+    <div className="flex flex-col rounded-xl border border-primary/20 bg-gradient-to-b from-orange-50/50 to-surface p-5 shadow-sm relative overflow-hidden shrink-0">
       <div className="absolute top-0 right-0 p-4 opacity-10">
         <Sparkles className="h-24 w-24 text-primary" />
       </div>

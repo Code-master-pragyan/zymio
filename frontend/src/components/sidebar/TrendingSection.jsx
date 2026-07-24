@@ -10,7 +10,7 @@ const trendingCreators = [
 
 export function TrendingSection() {
   return (
-    <div className="flex flex-col rounded-xl border border-border bg-surface p-5 shadow-sm">
+    <div className="flex flex-col rounded-xl border border-border bg-surface p-5 shadow-sm shrink-0">
       <div className="flex items-center gap-2 mb-4">
         <TrendingUp className="h-5 w-5 text-text-primary" />
         <h3 className="font-bold text-text-primary">Popular Creators</h3>

@@ -1,5 +1,6 @@
 require('dotenv').config();
 const app = require('./app');
+require('./models');
 const connectDB = require('./config/db');
 const logger = require('./utils/logger');
 

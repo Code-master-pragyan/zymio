@@ -1,24 +1,43 @@
 import React, { useState, useEffect } from "react";
+import { useParams } from "react-router-dom";
 import { PageContainer } from "../../components/layout/PageContainer";
 import { ProfileIdentity } from "../../components/profile/ProfileIdentity";
 import { ProfileBio } from "../../components/profile/ProfileBio";
 import { ProfileActions } from "../../components/profile/ProfileActions";
 import { ProfilePostsGrid } from "../../components/profile/ProfilePostsGrid";
 import { ProfileSkeleton } from "../../components/profile/ProfileSkeleton";
-import { mockProfile } from "../../data/mockProfile";
+import { EditProfileModal } from "../../components/profile/EditProfileModal";
+import { useAuth } from "../../context/AuthContext";
+import { useProfile } from "../../hooks/useProfile";
 
 export function Profile() {
-  const [loading, setLoading] = useState(true);
+  const { id } = useParams();
+  const { currentUser } = useAuth();
+  const { profileData, loading: profileLoading, fetchProfile, updateProfile } = useProfile();
+  
+  const [recipes, setRecipes] = useState([]);
+  const [loadingRecipes, setLoadingRecipes] = useState(true);
+  const [isEditModalOpen, setIsEditModalOpen] = useState(false);
 
-  // Simulate network request
+  const isOwner = !id || (currentUser && id === currentUser.username);
+
   useEffect(() => {
-    const timer = setTimeout(() => {
-      setLoading(false);
-    }, 3000);
-    return () => clearTimeout(timer);
-  }, []);
+    const targetUsername = isOwner ? currentUser?.username : id;
+    if (targetUsername) {
+      fetchProfile(targetUsername, isOwner);
+      
+      // Fetch user's recipes
+      import('../../api/recipe').then(({ getUserRecipes }) => {
+        setLoadingRecipes(true);
+        getUserRecipes(targetUsername)
+          .then(data => setRecipes(data))
+          .catch(err => console.error('Failed to load recipes', err))
+          .finally(() => setLoadingRecipes(false));
+      });
+    }
+  }, [id, currentUser, isOwner, fetchProfile]);
 
-  if (loading) {
+  if (profileLoading || !profileData) {
     return <ProfileSkeleton />;
   }
 
@@ -30,25 +49,43 @@ export function Profile() {
         <div className="border border-orange-200/60 rounded-3xl p-6 sm:p-8 mb-8 sm:mb-12 bg-gradient-to-b from-orange-50/30 to-transparent">
           {/* Username */}
           <h1 className="text-xl sm:text-2xl font-semibold mb-6 sm:mb-8 text-text-primary text-center sm:text-left">
-            {mockProfile.username}
+            {profileData.username}
           </h1>
           
           {/* Profile Info Row: Avatar + Name and Stats */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-6 sm:mb-8">
-            <ProfileIdentity user={mockProfile} />
+            <ProfileIdentity user={profileData} />
           </div>
 
           {/* Bio */}
-          <ProfileBio bio={mockProfile.bio} className="mb-6 sm:mb-8 mx-auto sm:mx-0" />
+          <ProfileBio bio={profileData.bio} location={profileData.location} website={profileData.website} className="mb-6 sm:mb-8 mx-auto sm:mx-0" />
 
           {/* Actions */}
-          <ProfileActions />
+          <ProfileActions isOwner={isOwner} onEditClick={() => setIsEditModalOpen(true)} />
         </div>
 
         {/* Posts Grid */}
-        <ProfilePostsGrid recipes={mockProfile.recipes} />
+        {loadingRecipes ? (
+          <div className="flex justify-center p-8">
+            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary"></div>
+          </div>
+        ) : (
+          <ProfilePostsGrid 
+            recipes={recipes} 
+            isOwner={isOwner} 
+            onDeleteSuccess={(deletedId) => {
+              setRecipes(prev => prev.filter(r => r._id !== deletedId));
+            }} 
+          />
+        )}
       </div>
+
+      <EditProfileModal 
+        isOpen={isEditModalOpen} 
+        onClose={() => setIsEditModalOpen(false)} 
+        profileData={profileData}
+        onUpdate={updateProfile}
+      />
     </PageContainer>
   );
 }
-

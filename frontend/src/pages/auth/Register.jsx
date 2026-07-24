@@ -1,18 +1,32 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Mail, Lock, User, Eye, EyeOff } from 'lucide-react';
+import { Mail, Lock, User, Eye, EyeOff, Loader2 } from 'lucide-react';
 import { AuthLayout } from '../../components/layout/AuthLayout';
 import { Input } from '../../components/ui/Input';
 import { Button } from '../../components/ui/Button';
+import { useAuth } from '../../context/AuthContext';
 
 export function Register() {
+  const [fullName, setFullName] = useState('');
+  const [username, setUsername] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  
+  const { register } = useAuth();
   const navigate = useNavigate();
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    // Simulate registration
-    navigate('/');
+    setIsSubmitting(true);
+    
+    const success = await register({ fullName, username, email, password });
+    
+    setIsSubmitting(false);
+    if (success) {
+      navigate('/');
+    }
   };
 
   return (
@@ -30,6 +44,22 @@ export function Register() {
               type="text" 
               placeholder="John Doe" 
               icon={User}
+              value={fullName}
+              onChange={(e) => setFullName(e.target.value)}
+              required 
+            />
+          </div>
+
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-1.5">
+              Username
+            </label>
+            <Input 
+              type="text" 
+              placeholder="johndoe" 
+              icon={User}
+              value={username}
+              onChange={(e) => setUsername(e.target.value.trim().toLowerCase())}
               required 
             />
           </div>
@@ -42,6 +72,8 @@ export function Register() {
               type="email" 
               placeholder="you@example.com" 
               icon={Mail}
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
               required 
             />
           </div>
@@ -55,7 +87,10 @@ export function Register() {
                 type={showPassword ? 'text' : 'password'} 
                 placeholder="Create a strong password" 
                 icon={Lock}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
                 required 
+                minLength={8}
               />
               <button 
                 type="button"
@@ -71,8 +106,19 @@ export function Register() {
           </div>
         </div>
 
-        <Button type="submit" className="w-full text-base py-3 font-semibold shadow-md hover:shadow-lg transition-all duration-300">
-          Create Account
+        <Button 
+          type="submit" 
+          disabled={isSubmitting}
+          className="w-full text-base py-3 font-semibold shadow-md hover:shadow-lg transition-all duration-300"
+        >
+          {isSubmitting ? (
+            <span className="flex items-center justify-center gap-2">
+              <Loader2 className="h-5 w-5 animate-spin" />
+              Creating Account...
+            </span>
+          ) : (
+            'Create Account'
+          )}
         </Button>
 
         <div className="mt-8 text-center">

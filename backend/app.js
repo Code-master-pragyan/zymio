@@ -15,6 +15,7 @@ const profileRoutes = require('./routes/profile.routes');
 const aiRoutes = require('./routes/ai.routes');
 const mealRoutes = require('./routes/meal.routes');
 const searchRoutes = require('./routes/search.routes');
+const uploadRoutes = require('./routes/upload.routes');
 
 const app = express();
 
@@ -40,6 +41,8 @@ app.use('/api/profile', profileRoutes);
 app.use('/api/ai', aiRoutes);
 app.use('/api/meals', mealRoutes);
 app.use('/api/search', searchRoutes);
+app.use('/api/upload', uploadRoutes);
+
 
 // Error Handling
 app.use(notFound);

@@ -1,10 +1,14 @@
 const express = require('express');
 const router = express.Router();
-const { placeholder } = require('../controllers/profile.controller');
+const auth = require('../middlewares/auth');
+const {
+  getCurrentProfile,
+  getProfileByUsername,
+  updateProfile
+} = require('../controllers/profile.controller');
 
-router.get('/', placeholder);
-router.post('/', placeholder);
-router.put('/', placeholder);
-router.delete('/', placeholder);
+router.get('/me', auth, getCurrentProfile);
+router.put('/me', auth, updateProfile);
+router.get('/:username', getProfileByUsername);
 
 module.exports = router;

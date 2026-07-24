@@ -3,9 +3,9 @@ import { cn } from "../../utils/cn";
 
 export function ProfileStats({ user, className }) {
   const stats = [
-    { label: "Posts", value: user.postsCount, interactive: false },
-    { label: "Followers", value: user.followersCount, interactive: true },
-    { label: "Following", value: user.followingCount, interactive: true },
+    { label: "Posts", value: user.recipesCount || 0, interactive: false },
+    { label: "Followers", value: user.followersCount || 0, interactive: true },
+    { label: "Following", value: user.followingCount || 0, interactive: true },
   ];
 
   return (

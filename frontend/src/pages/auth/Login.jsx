@@ -1,18 +1,29 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Mail, Lock, Eye, EyeOff } from 'lucide-react';
+import { Mail, Lock, Eye, EyeOff, Loader2 } from 'lucide-react';
 import { AuthLayout } from '../../components/layout/AuthLayout';
 import { Input } from '../../components/ui/Input';
 import { Button } from '../../components/ui/Button';
+import { useAuth } from '../../context/AuthContext';
 
 export function Login() {
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const { login } = useAuth();
   const navigate = useNavigate();
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    // Simulate login
-    navigate('/');
+    setIsSubmitting(true);
+    
+    const success = await login(email, password);
+    
+    setIsSubmitting(false);
+    if (success) {
+      navigate('/');
+    }
   };
 
   return (
@@ -30,6 +41,8 @@ export function Login() {
               type="email" 
               placeholder="you@example.com" 
               icon={Mail}
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
               required 
             />
           </div>
@@ -48,6 +61,8 @@ export function Login() {
                 type={showPassword ? 'text' : 'password'} 
                 placeholder="••••••••" 
                 icon={Lock}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
                 required 
               />
               <button 
@@ -61,8 +76,19 @@ export function Login() {
           </div>
         </div>
 
-        <Button type="submit" className="w-full text-base py-3 font-semibold shadow-md hover:shadow-lg transition-all duration-300">
-          Sign In
+        <Button 
+          type="submit" 
+          disabled={isSubmitting}
+          className="w-full text-base py-3 font-semibold shadow-md hover:shadow-lg transition-all duration-300"
+        >
+          {isSubmitting ? (
+            <span className="flex items-center justify-center gap-2">
+              <Loader2 className="h-5 w-5 animate-spin" />
+              Signing In...
+            </span>
+          ) : (
+            'Sign In'
+          )}
         </Button>
 
         <div className="mt-8 text-center">
