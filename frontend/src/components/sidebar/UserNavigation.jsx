@@ -6,8 +6,8 @@ import { Avatar } from "../ui/Avatar";
 
 const navItems = [
   { icon: User, label: "Profile", path: "/profile" },
-  { icon: Search, label: "Search" },
-  { icon: Bookmark, label: "Saved Recipes" },
+  { icon: Search, label: "Search", path: "/search" },
+  { icon: Bookmark, label: "Saved Recipes", path: "/saved" },
   { icon: Settings, label: "Settings" },
 ];
 

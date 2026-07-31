@@ -1,9 +1,11 @@
-import React, { useState } from "react";
+import React, { useState, useRef, useCallback } from "react";
 import { Heart, MessageCircle, Share2, Bookmark, ChefHat, Image as ImageIcon, MoreVertical, X, Trash2, Edit2 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { toast } from "react-hot-toast";
 import { deleteRecipe } from "../../api/recipe";
+import { toggleLike } from "../../api/like";
 import { Avatar } from "../ui/Avatar";
+import { CommentModal } from "../comment/CommentModal";
 import { cn } from "../../utils/cn";
 
 function timeAgo(dateString) {
@@ -24,19 +26,97 @@ function timeAgo(dateString) {
 
 export function PostFeedItem({ recipe, onShowRecipeDetails, isOwner, onDeleteSuccess }) {
   const navigate = useNavigate();
-  const [isLiked, setIsLiked] = useState(false);
+  const [isLiked, setIsLiked] = useState(recipe.isLiked || false);
   const [isSaved, setIsSaved] = useState(false);
   const [likeCount, setLikeCount] = useState(recipe.likesCount || 0);
   const [imageError, setImageError] = useState(false);
   const [showOptions, setShowOptions] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [isLiking, setIsLiking] = useState(false);
+  const [showHeartOverlay, setShowHeartOverlay] = useState(false);
+  const [showCommentModal, setShowCommentModal] = useState(false);
+  const [commentsCount, setCommentsCount] = useState(recipe.commentsCount || 0);
+  const heartRef = useRef(null);
+  const overlayTimeoutRef = useRef(null);
 
   const author = recipe.author || {};
 
-  const handleLike = () => {
-    setIsLiked(!isLiked);
-    setLikeCount(prev => isLiked ? prev - 1 : prev + 1);
+  const handleCommentCountUpdate = useCallback((postId, change) => {
+    setCommentsCount(prev => Math.max(prev + change, 0));
+  }, []);
+
+  const triggerHeartOverlay = () => {
+    if (overlayTimeoutRef.current) {
+      clearTimeout(overlayTimeoutRef.current);
+    }
+    setShowHeartOverlay(true);
+    overlayTimeoutRef.current = setTimeout(() => {
+      setShowHeartOverlay(false);
+    }, 900);
   };
+
+  const handleLike = useCallback(async () => {
+    if (isLiking) return;
+    setIsLiking(true);
+
+    // Optimistic update
+    const prevLiked = isLiked;
+    const prevCount = likeCount;
+    const newLiked = !isLiked;
+    const newCount = newLiked ? likeCount + 1 : Math.max(likeCount - 1, 0);
+
+    setIsLiked(newLiked);
+    setLikeCount(newCount);
+
+    // Trigger pop animation on like
+    if (newLiked && heartRef.current) {
+      heartRef.current.classList.remove('heart-pop');
+      void heartRef.current.offsetWidth;
+      heartRef.current.classList.add('heart-pop');
+    }
+
+    try {
+      const result = await toggleLike(recipe._id);
+      setIsLiked(result.liked);
+      setLikeCount(result.likeCount);
+    } catch (err) {
+      // Rollback
+      setIsLiked(prevLiked);
+      setLikeCount(prevCount);
+      toast.error(err.response?.data?.message || 'Failed to update like');
+    } finally {
+      setIsLiking(false);
+    }
+  }, [isLiked, likeCount, isLiking, recipe._id]);
+
+  const handleDoubleClick = useCallback(async () => {
+    // Only like on double-click, never unlike (Instagram behavior)
+    if (isLiked) {
+      triggerHeartOverlay();
+      return;
+    }
+
+    triggerHeartOverlay();
+
+    if (isLiking) return;
+    setIsLiking(true);
+
+    const prevCount = likeCount;
+    setIsLiked(true);
+    setLikeCount(prev => prev + 1);
+
+    try {
+      const result = await toggleLike(recipe._id);
+      setIsLiked(result.liked);
+      setLikeCount(result.likeCount);
+    } catch (err) {
+      setIsLiked(false);
+      setLikeCount(prevCount);
+      toast.error(err.response?.data?.message || 'Failed to like post');
+    } finally {
+      setIsLiking(false);
+    }
+  }, [isLiked, likeCount, isLiking, recipe._id]);
 
   const handleEdit = () => {
     setShowOptions(false);
@@ -58,6 +138,25 @@ export function PostFeedItem({ recipe, onShowRecipeDetails, isOwner, onDeleteSuc
       setIsDeleting(false);
     }
   };
+
+  const mappedPost = React.useMemo(() => ({
+    id: recipe._id,
+    creator: {
+      id: author._id,
+      name: author.fullName || 'Unknown',
+      username: `@${author.username || 'unknown'}`,
+      avatar: author.profileImage,
+      isVerified: author.isVerified || false,
+    },
+    postedAt: recipe.createdAt,
+    caption: recipe.thought || recipe.description || "",
+    recipe: {
+      id: recipe._id,
+      title: recipe.title,
+      image: recipe.recipeImage,
+      video: recipe.recipeVideo
+    }
+  }), [recipe, author]);
 
   return (
     <article className="w-full bg-surface border-b border-border last:border-b-0">
@@ -86,20 +185,35 @@ export function PostFeedItem({ recipe, onShowRecipeDetails, isOwner, onDeleteSuc
         )}
       </div>
 
-      {/* Media */}
-      <div className="relative w-full bg-gray-100 flex items-center justify-center overflow-hidden min-h-[300px]">
+      {/* Media — double-click to like */}
+      <div
+        className="relative w-full bg-gray-100 flex items-center justify-center overflow-hidden min-h-[300px] cursor-pointer select-none"
+        onDoubleClick={handleDoubleClick}
+      >
         {!imageError && recipe.recipeImage ? (
           <img
             src={recipe.recipeImage}
             alt={recipe.title}
             className="w-full max-h-[700px] object-contain"
             onError={() => setImageError(true)}
+            draggable={false}
           />
         ) : (
           <div className="w-full h-full flex flex-col items-center justify-center bg-gray-50 text-text-secondary p-4 text-center absolute inset-0">
              <ImageIcon className="w-12 h-12 mb-3 opacity-30" />
              <span className="text-sm font-medium">Image could not be loaded</span>
              <span className="text-xs mt-1 opacity-70">for {recipe.title || 'this recipe'}</span>
+          </div>
+        )}
+
+        {/* Heart Overlay Animation */}
+        {showHeartOverlay && (
+          <div className="absolute inset-0 pointer-events-none flex items-center justify-center z-10">
+            <Heart
+              className="heart-burst absolute top-1/2 left-1/2 h-24 w-24 text-white drop-shadow-lg"
+              fill="white"
+              strokeWidth={0}
+            />
           </div>
         )}
 
@@ -118,9 +232,11 @@ export function PostFeedItem({ recipe, onShowRecipeDetails, isOwner, onDeleteSuc
         <div className="flex gap-4">
           <button
             onClick={handleLike}
-            className="flex items-center gap-1.5 group cursor-pointer"
+            disabled={isLiking}
+            className="flex items-center gap-1.5 group cursor-pointer disabled:opacity-70"
           >
             <Heart
+              ref={heartRef}
               className={cn(
                 "h-6 w-6 transition-transform group-active:scale-75",
                 isLiked ? "fill-red-500 text-red-500" : "text-text-primary hover:text-gray-600"
@@ -129,9 +245,12 @@ export function PostFeedItem({ recipe, onShowRecipeDetails, isOwner, onDeleteSuc
             <span className="text-sm font-semibold text-text-primary group-hover:text-gray-600">{likeCount > 0 ? likeCount.toLocaleString() : ''}</span>
           </button>
           
-          <button className="flex items-center gap-1.5 group cursor-pointer">
+          <button 
+            onClick={() => setShowCommentModal(true)}
+            className="flex items-center gap-1.5 group cursor-pointer"
+          >
             <MessageCircle className="h-6 w-6 text-text-primary hover:text-gray-600 transition-transform group-active:scale-90" />
-            <span className="text-sm font-semibold text-text-primary group-hover:text-gray-600">{recipe.commentsCount > 0 ? recipe.commentsCount.toLocaleString() : ''}</span>
+            <span className="text-sm font-semibold text-text-primary group-hover:text-gray-600">{commentsCount > 0 ? commentsCount.toLocaleString() : ''}</span>
           </button>
           
           <button className="flex items-center gap-1.5 group cursor-pointer">
@@ -151,8 +270,6 @@ export function PostFeedItem({ recipe, onShowRecipeDetails, isOwner, onDeleteSuc
           />
         </button>
       </div>
-
-      {/* Removed separate like count since it's inline now */}
 
       {/* Caption / Thought */}
       <div className="px-4 pb-5">
@@ -230,6 +347,14 @@ export function PostFeedItem({ recipe, onShowRecipeDetails, isOwner, onDeleteSuc
           </div>
         </div>
       </div>
+
+      <CommentModal 
+        isOpen={showCommentModal}
+        onClose={() => setShowCommentModal(false)}
+        post={mappedPost}
+        onCommentCountUpdate={handleCommentCountUpdate}
+      />
     </article>
   );
 }
+

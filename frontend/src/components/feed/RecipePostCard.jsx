@@ -1,11 +1,50 @@
-import React from "react";
-import { MoreHorizontal, Clock, ChefHat, Utensils, Flame, BadgeCheck } from "lucide-react";
+import React, { useState, useCallback, useRef } from "react";
+import { MoreHorizontal, Clock, ChefHat, Utensils, Flame, BadgeCheck, Heart } from "lucide-react";
+import { toast } from "react-hot-toast";
 import { Avatar } from "../ui/Avatar";
 import { Badge } from "../ui/Badge";
 import { RecipePostActions } from "./RecipePostActions";
+import { toggleLike } from "../../api/like";
 
-export function RecipePostCard({ post }) {
+export function RecipePostCard({ post, onLikeUpdate, onCommentClick, onSaveUpdate }) {
   const { creator, recipe, engagement, postedAt, caption } = post;
+  const [showHeartOverlay, setShowHeartOverlay] = useState(false);
+  const overlayTimeoutRef = useRef(null);
+
+  const handleDoubleClick = useCallback(async () => {
+    // Only like on double-click, never unlike (Instagram behavior)
+    if (engagement.isLiked) {
+      // Still show heart animation even if already liked
+      triggerHeartOverlay();
+      return;
+    }
+
+    triggerHeartOverlay();
+
+    // Optimistic update via parent
+    const newCount = (engagement.likeCount || 0) + 1;
+    if (onLikeUpdate) onLikeUpdate(post.id, true, newCount);
+
+    try {
+      const result = await toggleLike(post.id);
+      if (onLikeUpdate) onLikeUpdate(post.id, result.liked, result.likeCount);
+    } catch (err) {
+      // Rollback
+      if (onLikeUpdate) onLikeUpdate(post.id, false, engagement.likeCount || 0);
+      toast.error(err.response?.data?.message || 'Failed to like post');
+    }
+  }, [engagement.isLiked, engagement.likeCount, post.id, onLikeUpdate]);
+
+  const triggerHeartOverlay = () => {
+    // Clear any existing timeout
+    if (overlayTimeoutRef.current) {
+      clearTimeout(overlayTimeoutRef.current);
+    }
+    setShowHeartOverlay(true);
+    overlayTimeoutRef.current = setTimeout(() => {
+      setShowHeartOverlay(false);
+    }, 900);
+  };
 
   return (
     <article className="rounded-xl border border-border bg-surface p-4 sm:p-5 shadow-sm transition-all hover:shadow-md">
@@ -35,14 +74,29 @@ export function RecipePostCard({ post }) {
 
       {/* Recipe Content */}
       <div className="rounded-xl overflow-hidden border border-border">
-        {/* Recipe Image */}
-        <div className="relative aspect-[16/9] w-full bg-gray-100 overflow-hidden group">
+        {/* Recipe Image — double-click to like */}
+        <div
+          className="relative aspect-[16/9] w-full bg-gray-100 overflow-hidden group cursor-pointer select-none"
+          onDoubleClick={handleDoubleClick}
+        >
           <img
             src={recipe.image}
             alt={recipe.title}
             loading="lazy"
             className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+            draggable={false}
           />
+
+          {/* Heart Overlay Animation */}
+          {showHeartOverlay && (
+            <div className="absolute inset-0 pointer-events-none flex items-center justify-center z-10">
+              <Heart
+                className="heart-burst absolute top-1/2 left-1/2 h-20 w-20 text-white drop-shadow-lg"
+                fill="white"
+                strokeWidth={0}
+              />
+            </div>
+          )}
         </div>
 
         {/* Recipe Details */}
@@ -79,7 +133,14 @@ export function RecipePostCard({ post }) {
       </div>
 
       {/* Actions */}
-      <RecipePostActions engagement={engagement} />
+      <RecipePostActions 
+        engagement={engagement} 
+        postId={post.id} 
+        onLikeUpdate={onLikeUpdate} 
+        onCommentClick={onCommentClick}
+        onSaveUpdate={onSaveUpdate}
+      />
     </article>
   );
 }
+

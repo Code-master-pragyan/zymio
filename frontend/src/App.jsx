@@ -13,7 +13,10 @@ import { Recipes } from "./pages/recipes/Recipes";
 import { RecipeDetail } from "./pages/recipes/RecipeDetail";
 import { PostRecipe } from "./pages/recipes/PostRecipe";
 import { AboutUs } from "./pages/about/AboutUs";
+import { Search } from "./pages/search/Search";
+import { SavedRecipes } from "./pages/saved/SavedRecipes";
 import { AuthProvider } from "./context/AuthContext";
+import { SocketProvider } from "./context/SocketContext";
 import { AuthGuard } from "./components/layout/AuthGuard";
 
 function App() {
@@ -78,7 +81,7 @@ function App() {
           
           <Route path="/saved" element={
             <AuthGuard>
-              <div className="flex-1 min-h-0 overflow-y-auto p-8 text-center text-text-secondary">Saved Recipes Coming Soon</div>
+              <SavedRecipes />
             </AuthGuard>
           } />
           
@@ -97,6 +100,14 @@ function App() {
           <Route path="/edit-recipe/:id" element={
             <AuthGuard>
               <PostRecipe />
+            </AuthGuard>
+          } />
+
+          <Route path="/search" element={
+            <AuthGuard>
+              <div className="flex-1 min-h-0 overflow-y-auto feed-scrollbar">
+                <Search />
+              </div>
             </AuthGuard>
           } />
           
@@ -148,11 +159,13 @@ function App() {
           </ToastBar>
         )}
       </Toaster>
-      <Routes>
-        <Route path="/login" element={<Login />} />
-        <Route path="/register" element={<Register />} />
-        <Route path="/*" element={<MainApp />} />
-      </Routes>
+      <SocketProvider>
+        <Routes>
+          <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Register />} />
+          <Route path="/*" element={<MainApp />} />
+        </Routes>
+      </SocketProvider>
     </AuthProvider>
   );
 }

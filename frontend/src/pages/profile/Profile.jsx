@@ -7,6 +7,7 @@ import { ProfileActions } from "../../components/profile/ProfileActions";
 import { ProfilePostsGrid } from "../../components/profile/ProfilePostsGrid";
 import { ProfileSkeleton } from "../../components/profile/ProfileSkeleton";
 import { EditProfileModal } from "../../components/profile/EditProfileModal";
+import { FollowersFollowingModal } from "../../components/profile/FollowersFollowingModal";
 import { useAuth } from "../../context/AuthContext";
 import { useProfile } from "../../hooks/useProfile";
 
@@ -18,6 +19,8 @@ export function Profile() {
   const [recipes, setRecipes] = useState([]);
   const [loadingRecipes, setLoadingRecipes] = useState(true);
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
+  const [isFollowModalOpen, setIsFollowModalOpen] = useState(false);
+  const [initialFollowTab, setInitialFollowTab] = useState("followers");
 
   const isOwner = !id || (currentUser && id === currentUser.username);
 
@@ -54,14 +57,24 @@ export function Profile() {
           
           {/* Profile Info Row: Avatar + Name and Stats */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-6 sm:mb-8">
-            <ProfileIdentity user={profileData} />
+            <ProfileIdentity 
+              user={profileData} 
+              onFollowersClick={() => {
+                setInitialFollowTab("followers");
+                setIsFollowModalOpen(true);
+              }}
+              onFollowingClick={() => {
+                setInitialFollowTab("following");
+                setIsFollowModalOpen(true);
+              }}
+            />
           </div>
 
           {/* Bio */}
           <ProfileBio bio={profileData.bio} location={profileData.location} website={profileData.website} className="mb-6 sm:mb-8 mx-auto sm:mx-0" />
 
           {/* Actions */}
-          <ProfileActions isOwner={isOwner} onEditClick={() => setIsEditModalOpen(true)} />
+          <ProfileActions isOwner={isOwner} onEditClick={() => setIsEditModalOpen(true)} userId={profileData._id} />
         </div>
 
         {/* Posts Grid */}
@@ -85,6 +98,12 @@ export function Profile() {
         onClose={() => setIsEditModalOpen(false)} 
         profileData={profileData}
         onUpdate={updateProfile}
+      />
+      <FollowersFollowingModal
+        isOpen={isFollowModalOpen}
+        onClose={() => setIsFollowModalOpen(false)}
+        initialTab={initialFollowTab}
+        userId={profileData?._id}
       />
     </PageContainer>
   );

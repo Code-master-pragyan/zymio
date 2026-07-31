@@ -6,6 +6,7 @@ const Follow = require('./Follow.model');
 const Collection = require('./Collection.model');
 const MealPlan = require('./MealPlan.model');
 const Notification = require('./Notification.model');
+const Like = require('./Like.model');
 
 module.exports = {
   User,
@@ -15,5 +16,6 @@ module.exports = {
   Follow,
   Collection,
   MealPlan,
-  Notification
+  Notification,
+  Like
 };

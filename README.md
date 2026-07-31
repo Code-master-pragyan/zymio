@@ -6,8 +6,11 @@ This repository is structured as a mono-repo containing both the frontend applic
 
 ## 🚀 Features
 
-- **Social Feed:** Discover new recipes and culinary creations from the community.
-- **Recipe Discovery:** Browse and search for recipes with detailed views.
+- **Social Feed & Personalization:** Discover new recipes through a personalized feed tailored to who you follow.
+- **Social Interactions:** Like, comment on, and save your favorite recipes.
+- **Connections:** Follow and unfollow other chefs and users.
+- **Real-time Notifications:** Get notified instantly when someone likes, comments, or follows you.
+- **Advanced Search:** Search for recipes, chefs, and ingredients instantly.
 - **Zymio AI:** Get smart recipe suggestions and culinary inspiration.
 - **Trending Section:** Stay up to date with the most popular food trends.
 - **User Authentication:** Secure login and registration.

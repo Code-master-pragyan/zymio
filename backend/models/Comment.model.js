@@ -18,15 +18,30 @@ const commentSchema = new mongoose.Schema(
       required: true,
       trim: true
     },
-    likes: {
+    parentComment: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Comment',
+      default: null,
+      index: true
+    },
+    likesCount: {
       type: Number,
       default: 0
-    }
+    },
+    likedBy: [
+      {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'User'
+      }
+    ]
   },
   {
     timestamps: true
   }
 );
+
+// Indexes for efficient querying
+commentSchema.index({ recipe: 1, createdAt: -1 });
 
 const Comment = mongoose.model('Comment', commentSchema);
 module.exports = Comment;

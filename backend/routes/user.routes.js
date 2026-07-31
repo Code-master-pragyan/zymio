@@ -1,10 +1,19 @@
 const express = require('express');
 const router = express.Router();
-const { placeholder } = require('../controllers/user.controller');
+const auth = require('../middlewares/auth');
+const { searchUsers, toggleFollow, checkFollowStatus, getFollowers, getFollowing } = require('../controllers/user.controller');
 
-router.get('/', placeholder);
-router.post('/', placeholder);
-router.put('/', placeholder);
-router.delete('/', placeholder);
+// Search users — must be before /:id routes to avoid conflict
+router.get('/search', auth, searchUsers);
+
+// Follow status check
+router.get('/:id/follow-status', auth, checkFollowStatus);
+
+// Get followers and following
+router.get('/:id/followers', auth, getFollowers);
+router.get('/:id/following', auth, getFollowing);
+
+// Toggle follow/unfollow
+router.post('/:id/follow', auth, toggleFollow);
 
 module.exports = router;

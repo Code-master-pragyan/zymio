@@ -9,6 +9,7 @@ const notFound = require('./middlewares/notFound');
 // Route imports
 const authRoutes = require('./routes/auth.routes');
 const userRoutes = require('./routes/user.routes');
+const notificationRoutes = require('./routes/notification.routes');
 const recipeRoutes = require('./routes/recipe.routes');
 const feedRoutes = require('./routes/feed.routes');
 const profileRoutes = require('./routes/profile.routes');
@@ -16,6 +17,9 @@ const aiRoutes = require('./routes/ai.routes');
 const mealRoutes = require('./routes/meal.routes');
 const searchRoutes = require('./routes/search.routes');
 const uploadRoutes = require('./routes/upload.routes');
+const likeRoutes = require('./routes/like.routes');
+const { postCommentRouter, commentActionRouter } = require('./routes/comment.routes');
+const { savedActionRouter, savedQueryRouter } = require('./routes/saved.routes');
 
 const app = express();
 
@@ -41,7 +45,17 @@ app.use('/api/profile', profileRoutes);
 app.use('/api/ai', aiRoutes);
 app.use('/api/meals', mealRoutes);
 app.use('/api/search', searchRoutes);
+app.use('/api/notifications', notificationRoutes);
 app.use('/api/upload', uploadRoutes);
+
+// Post interactions
+app.use('/api/posts', likeRoutes);
+app.use('/api/posts', savedActionRouter);
+app.use('/api/posts', postCommentRouter);
+
+// Other
+app.use('/api/saved', savedQueryRouter);
+app.use('/api/comments', commentActionRouter);
 
 
 // Error Handling

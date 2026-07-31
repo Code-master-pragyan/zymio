@@ -3,7 +3,7 @@ import { BadgeCheck } from "lucide-react";
 import { Avatar } from "../ui/Avatar";
 import { ProfileStats } from "./ProfileStats";
 
-export function ProfileIdentity({ user }) {
+export function ProfileIdentity({ user, onFollowersClick, onFollowingClick }) {
   return (
     <div className="flex flex-col sm:flex-row items-center sm:items-start gap-6 sm:gap-8 w-full ">
       <Avatar
@@ -20,7 +20,12 @@ export function ProfileIdentity({ user }) {
         </h2>
         
         {/* Render stats on the second row */}
-        <ProfileStats user={user} className="gap-6 sm:gap-10 !justify-start" />
+        <ProfileStats 
+          user={user} 
+          className="gap-6 sm:gap-10 !justify-start" 
+          onFollowersClick={onFollowersClick}
+          onFollowingClick={onFollowingClick}
+        />
       </div>
     </div>
   );

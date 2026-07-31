@@ -1,10 +1,8 @@
 const express = require('express');
 const router = express.Router();
-const { placeholder } = require('../controllers/feed.controller');
+const auth = require('../middlewares/auth');
+const { getFeed } = require('../controllers/feed.controller');
 
-router.get('/', placeholder);
-router.post('/', placeholder);
-router.put('/', placeholder);
-router.delete('/', placeholder);
+router.get('/', auth, getFeed);
 
 module.exports = router;

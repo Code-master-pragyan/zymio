@@ -6,11 +6,31 @@ import { Logo } from "../ui/Logo";
 import { Avatar } from "../ui/Avatar";
 import { cn } from "../../utils/cn";
 import { useAuth } from "../../context/AuthContext";
+import { useState, useEffect } from "react";
+import { NotificationSidebar } from "../notification/NotificationSidebar";
+import { useNotifications } from "../../hooks/useNotifications";
+import { useNotificationSocket } from "../../hooks/useNotificationSocket";
 
 export function Navbar() {
   const navigate = useNavigate();
   const location = useLocation();
   const { isAuthenticated, currentUser } = useAuth();
+  
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const notificationState = useNotifications();
+  const { unreadCount, fetchUnreadCount } = notificationState;
+
+  useNotificationSocket({
+    setNotifications: notificationState.setNotifications,
+    setUnreadCount: notificationState.setUnreadCount,
+    activeTab: notificationState.activeTab
+  });
+
+  useEffect(() => {
+    if (isAuthenticated) {
+      fetchUnreadCount();
+    }
+  }, [isAuthenticated, fetchUnreadCount]);
 
   const navLinks = [
     { to: "/", label: "Feed" },
@@ -59,12 +79,16 @@ export function Navbar() {
             </>
           ) : (
             <>
-              <button className="relative p-2 text-text-secondary hover:text-primary transition-colors cursor-pointer rounded-full hover:bg-gray-100">
+              <button 
+                className="relative p-2 text-text-secondary hover:text-primary transition-colors cursor-pointer rounded-full hover:bg-gray-100"
+                onClick={() => setIsSidebarOpen(true)}
+              >
                 <Bell className="h-5 w-5" />
-                <span className="absolute top-1.5 right-1.5 flex h-2 w-2">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
-                  <span className="relative inline-flex rounded-full h-2 w-2 bg-primary"></span>
-                </span>
+                {unreadCount > 0 && (
+                  <span className="absolute top-0 right-0 flex items-center justify-center min-w-[20px] h-[20px] px-1 text-[10px] font-bold text-white bg-primary rounded-full transform translate-x-1/4 -translate-y-1/4 shadow-sm">
+                    {unreadCount > 99 ? '99+' : unreadCount}
+                  </span>
+                )}
               </button>
               
               <Link 
@@ -82,6 +106,11 @@ export function Navbar() {
           )}
         </div>
       </div>
+      <NotificationSidebar 
+        isOpen={isSidebarOpen} 
+        onClose={() => setIsSidebarOpen(false)} 
+        {...notificationState}
+      />
     </header>
   );
 }
