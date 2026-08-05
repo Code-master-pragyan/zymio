@@ -2,6 +2,7 @@ const { Server } = require('socket.io');
 const cookie = require('cookie');
 const jwt = require('jsonwebtoken');
 const logger = require('../utils/logger');
+const { User } = require('../models');
 
 let io;
 
@@ -13,7 +14,7 @@ const initSocket = (httpServer) => {
     }
   });
 
-  io.use((socket, next) => {
+  io.use(async (socket, next) => {
     try {
       const cookies = cookie.parse(socket.request.headers.cookie || '');
       const token = cookies.jwt;
@@ -23,6 +24,16 @@ const initSocket = (httpServer) => {
       }
 
       const decoded = jwt.verify(token, process.env.JWT_SECRET);
+      
+      const user = await User.findById(decoded.id);
+      if (!user) {
+        return next(new Error('Authentication error: User not found'));
+      }
+      
+      if (decoded.tokenVersion !== user.tokenVersion) {
+        return next(new Error('Authentication error: Session expired'));
+      }
+
       socket.userId = decoded.id;
       next();
     } catch (err) {

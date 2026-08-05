@@ -88,6 +88,10 @@ const userSchema = new mongoose.Schema(
         type: String,
         default: 'en'
       }
+    },
+    tokenVersion: {
+      type: Number,
+      default: 0
     }
   },
   {

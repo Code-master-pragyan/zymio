@@ -21,6 +21,10 @@ const auth = async (req, res, next) => {
       throw new ApiError(403, 'Account is not active');
     }
 
+    if (decoded.tokenVersion !== user.tokenVersion) {
+      throw new ApiError(401, 'Session expired. Please log in again.');
+    }
+
     req.user = user;
     next();
   } catch (error) {

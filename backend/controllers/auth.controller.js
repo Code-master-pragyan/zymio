@@ -4,8 +4,8 @@ const { User } = require('../models');
 const { ApiError } = require('../utils/apiError');
 const { sendResponse } = require('../utils/response');
 
-const generateTokenAndSetCookie = (res, userId) => {
-  const token = jwt.sign({ id: userId }, process.env.JWT_SECRET, {
+const generateTokenAndSetCookie = (res, userId, tokenVersion = 0) => {
+  const token = jwt.sign({ id: userId, tokenVersion }, process.env.JWT_SECRET, {
     expiresIn: '7d'
   });
 
@@ -49,7 +49,7 @@ const register = async (req, res, next) => {
 
     await newUser.save();
 
-    generateTokenAndSetCookie(res, newUser._id);
+    generateTokenAndSetCookie(res, newUser._id, newUser.tokenVersion);
 
     const userToReturn = newUser.toObject();
     delete userToReturn.password;
@@ -82,7 +82,10 @@ const login = async (req, res, next) => {
       throw new ApiError(401, 'Invalid credentials');
     }
 
-    generateTokenAndSetCookie(res, user._id);
+    user.tokenVersion += 1;
+    await user.save();
+
+    generateTokenAndSetCookie(res, user._id, user.tokenVersion);
 
     const userToReturn = user.toObject();
     delete userToReturn.password;
