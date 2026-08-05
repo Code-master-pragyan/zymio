@@ -16,6 +16,7 @@ export const AuthProvider = ({ children }) => {
     
     // Listener for interceptor 401
     const handleUnauthorized = () => {
+      localStorage.removeItem('zymio_token');
       setCurrentUser(null);
       setIsAuthenticated(false);
     };
@@ -31,6 +32,7 @@ export const AuthProvider = ({ children }) => {
       setCurrentUser(data.data.user);
       setIsAuthenticated(true);
     } catch (error) {
+      localStorage.removeItem('zymio_token');
       setCurrentUser(null);
       setIsAuthenticated(false);
     } finally {
@@ -41,6 +43,9 @@ export const AuthProvider = ({ children }) => {
   const login = async (email, password) => {
     try {
       const { data } = await api.post('/auth/login', { email, password });
+      if (data.data.token) {
+        localStorage.setItem('zymio_token', data.data.token);
+      }
       setCurrentUser(data.data.user);
       setIsAuthenticated(true);
       toast.success(data.message || 'Logged in successfully');
@@ -54,6 +59,9 @@ export const AuthProvider = ({ children }) => {
   const register = async (userData) => {
     try {
       const { data } = await api.post('/auth/register', userData);
+      if (data.data.token) {
+        localStorage.setItem('zymio_token', data.data.token);
+      }
       setCurrentUser(data.data.user);
       setIsAuthenticated(true);
       toast.success(data.message || 'Registration successful');
@@ -67,6 +75,7 @@ export const AuthProvider = ({ children }) => {
   const logout = async () => {
     try {
       await api.post('/auth/logout');
+      localStorage.removeItem('zymio_token');
       setCurrentUser(null);
       setIsAuthenticated(false);
       toast.success('Logged out successfully');

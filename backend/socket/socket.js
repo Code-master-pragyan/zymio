@@ -17,7 +17,7 @@ const initSocket = (httpServer) => {
   io.use(async (socket, next) => {
     try {
       const cookies = cookie.parse(socket.request.headers.cookie || '');
-      const token = cookies.jwt;
+      const token = socket.handshake.auth?.token || cookies.jwt;
 
       if (!token) {
         return next(new Error('Authentication error: No token'));

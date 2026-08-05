@@ -19,6 +19,7 @@ export const SocketProvider = ({ children }) => {
 
       newSocket = io(socketUrl, {
         withCredentials: true,
+        auth: { token: localStorage.getItem('zymio_token') },
         reconnection: true,
         reconnectionAttempts: Infinity,
         reconnectionDelay: 1000,

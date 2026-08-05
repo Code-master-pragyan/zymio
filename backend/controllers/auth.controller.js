@@ -49,12 +49,12 @@ const register = async (req, res, next) => {
 
     await newUser.save();
 
-    generateTokenAndSetCookie(res, newUser._id, newUser.tokenVersion);
+    const token = generateTokenAndSetCookie(res, newUser._id, newUser.tokenVersion);
 
     const userToReturn = newUser.toObject();
     delete userToReturn.password;
 
-    sendResponse(res, 201, { user: userToReturn }, 'Registration successful');
+    sendResponse(res, 201, { user: userToReturn, token }, 'Registration successful');
   } catch (error) {
     next(error);
   }
@@ -85,12 +85,12 @@ const login = async (req, res, next) => {
     user.tokenVersion += 1;
     await user.save();
 
-    generateTokenAndSetCookie(res, user._id, user.tokenVersion);
+    const token = generateTokenAndSetCookie(res, user._id, user.tokenVersion);
 
     const userToReturn = user.toObject();
     delete userToReturn.password;
 
-    sendResponse(res, 200, { user: userToReturn }, 'Login successful');
+    sendResponse(res, 200, { user: userToReturn, token }, 'Login successful');
   } catch (error) {
     next(error);
   }
