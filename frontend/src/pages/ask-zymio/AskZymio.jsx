@@ -231,7 +231,10 @@ function RecipeModal({ recipe, onClose, onViewFull }) {
                       {ing.ingredientName}
                       {ing.optional && <span className="text-[10px] text-slate-400 bg-slate-100 px-1.5 py-0.5 rounded">optional</span>}
                     </span>
-                    <span className="font-bold text-slate-500 bg-slate-50 px-2 py-0.5 rounded-md">{ing.quantity} {ing.unit}</span>
+                    <span className="font-bold text-slate-500 bg-slate-50 px-2 py-0.5 rounded-md">
+                      {ing.quantity > 0 ? `${ing.quantity} ` : ''}
+                      {ing.unit !== 'unit' ? ing.unit : (ing.quantity > 0 ? 'unit' : '')}
+                    </span>
                   </li>
                 ))}
               </ul>

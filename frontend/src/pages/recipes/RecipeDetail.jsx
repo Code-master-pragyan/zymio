@@ -393,7 +393,8 @@ export function RecipeDetail() {
                     )}
                   </div>
                   <span className="text-sm font-semibold text-text-primary bg-bg-base rounded-lg px-2.5 py-1">
-                    {ing.quantity} {ing.unit}
+                    {ing.quantity > 0 ? `${ing.quantity} ` : ''}
+                    {ing.unit !== 'unit' ? ing.unit : (ing.quantity > 0 ? 'unit' : '')}
                   </span>
                 </li>
               ))}

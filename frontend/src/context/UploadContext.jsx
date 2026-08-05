@@ -73,11 +73,35 @@ export const UploadProvider = ({ children }) => {
       const payload = {
         title: recipeData.title,
         description: recipeData.description || '',
-        ingredients: recipeData.ingredients.map(ing => ({
-          ingredientName: ing.ingredientName,
-          quantity: Number(ing.quantity) || 0,
-          unit: ing.unit || 'unit'
-        })),
+        ingredients: recipeData.ingredients.map(ing => {
+          let parsedQty = 0;
+          if (ing.quantity) {
+            let s = String(ing.quantity).replace(',', '.').trim();
+            if (s.includes('/')) {
+              const parts = s.split(' ');
+              if (parts.length === 2) {
+                const whole = parseFloat(parts[0]);
+                const frac = parts[1].split('/');
+                parsedQty = whole + (parseFloat(frac[0]) / parseFloat(frac[1]));
+              } else if (parts.length === 1) {
+                const frac = parts[0].split('/');
+                parsedQty = parseFloat(frac[0]) / parseFloat(frac[1]);
+              }
+            } else if (s.includes('-')) {
+              const parts = s.split('-');
+              parsedQty = parseFloat(parts[0]);
+            } else {
+              parsedQty = parseFloat(s);
+            }
+          }
+          if (isNaN(parsedQty)) parsedQty = 0;
+
+          return {
+            ingredientName: ing.ingredientName,
+            quantity: parsedQty,
+            unit: ing.unit || 'unit'
+          };
+        }),
         steps: recipeData.steps.map(s => ({
           stepNumber: s.stepNumber,
           instruction: s.instruction

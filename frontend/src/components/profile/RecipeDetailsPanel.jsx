@@ -85,7 +85,8 @@ export function RecipeDetailsPanel({ recipe, onClose }) {
                     <span className="text-text-primary">{ing.ingredientName}</span>
                     {(ing.quantity || ing.unit) && (
                       <span className="text-text-secondary ml-auto whitespace-nowrap">
-                        {ing.quantity} {ing.unit}
+                        {ing.quantity > 0 ? `${ing.quantity} ` : ''}
+                        {ing.unit !== 'unit' ? ing.unit : (ing.quantity > 0 ? 'unit' : '')}
                       </span>
                     )}
                   </li>
