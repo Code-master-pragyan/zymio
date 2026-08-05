@@ -5,6 +5,8 @@ import {
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { getRecipeSuggestions } from "../../api/ai";
+import { RecipeCard } from '../recipes/components/RecipeCard';
+import { decimalToFraction } from "../../utils/formatters";
 import { PageContainer } from "../../components/layout/PageContainer";
 import toast from "react-hot-toast";
 import { cn } from "../../utils/cn";
@@ -232,7 +234,7 @@ function RecipeModal({ recipe, onClose, onViewFull }) {
                       {ing.optional && <span className="text-[10px] text-slate-400 bg-slate-100 px-1.5 py-0.5 rounded">optional</span>}
                     </span>
                     <span className="font-bold text-slate-500 bg-slate-50 px-2 py-0.5 rounded-md">
-                      {ing.quantity > 0 ? `${ing.quantity} ` : ''}
+                      {ing.quantity > 0 ? `${decimalToFraction(ing.quantity)} ` : ''}
                       {ing.unit !== 'unit' ? ing.unit : (ing.quantity > 0 ? 'unit' : '')}
                     </span>
                   </li>

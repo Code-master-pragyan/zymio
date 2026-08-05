@@ -15,6 +15,8 @@ import {
   CircleDot,
 } from "lucide-react";
 import { cn } from "../../utils/cn";
+import { getDietLabel } from "../../utils/dietary.constants";
+import { decimalToFraction } from "../../utils/formatters";
 import { getRecipe } from "../../api/recipe";
 import { toggleLike } from "../../api/like";
 import { toggleSaveRecipe } from "../../api/saved";
@@ -393,7 +395,7 @@ export function RecipeDetail() {
                     )}
                   </div>
                   <span className="text-sm font-semibold text-text-primary bg-bg-base rounded-lg px-2.5 py-1">
-                    {ing.quantity > 0 ? `${ing.quantity} ` : ''}
+                    {ing.quantity > 0 ? `${decimalToFraction(ing.quantity)} ` : ''}
                     {ing.unit !== 'unit' ? ing.unit : (ing.quantity > 0 ? 'unit' : '')}
                   </span>
                 </li>

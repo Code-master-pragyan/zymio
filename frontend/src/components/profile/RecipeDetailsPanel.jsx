@@ -3,6 +3,7 @@ import { X, Clock, Timer, Users, ChefHat } from "lucide-react";
 import { NutritionDetails } from "../nutrition/NutritionDetails";
 import { Badge } from "../ui/Badge";
 import { getDietLabel } from "../../utils/dietary.constants";
+import { decimalToFraction } from "../../utils/formatters";
 
 export function RecipeDetailsPanel({ recipe, onClose }) {
   if (!recipe) return null;
@@ -85,7 +86,7 @@ export function RecipeDetailsPanel({ recipe, onClose }) {
                     <span className="text-text-primary">{ing.ingredientName}</span>
                     {(ing.quantity || ing.unit) && (
                       <span className="text-text-secondary ml-auto whitespace-nowrap">
-                        {ing.quantity > 0 ? `${ing.quantity} ` : ''}
+                        {ing.quantity > 0 ? `${decimalToFraction(ing.quantity)} ` : ''}
                         {ing.unit !== 'unit' ? ing.unit : (ing.quantity > 0 ? 'unit' : '')}
                       </span>
                     )}
