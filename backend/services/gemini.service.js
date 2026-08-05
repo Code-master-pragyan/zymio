@@ -1,4 +1,4 @@
-const { GoogleGenAI } = require('@google/genai');
+const { GoogleGenAI, Type } = require('@google/genai');
 
 let aiClient = null;
 
@@ -11,6 +11,58 @@ const getClient = () => {
     aiClient = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
   }
   return aiClient;
+};
+
+// Define the response schema using standard JSON schema format for Google Gen AI SDK
+const responseSchema = {
+  type: "object",
+  properties: {
+    summary: { 
+      type: "string", 
+      description: "A friendly introductory sentence about what they can cook." 
+    },
+    zymioRecommendations: {
+      type: "array",
+      items: {
+        type: "object",
+        properties: {
+          recipeId: { type: "string", description: "The exact ID from the provided Zymio list" },
+          reason: { type: "string", description: "Why this is a good choice based on their ingredients" },
+          tips: {
+            type: "array",
+            items: { type: "string" }
+          }
+        },
+        required: ["recipeId", "reason", "tips"]
+      }
+    },
+    aiSuggestions: {
+      type: "array",
+      items: {
+        type: "object",
+        properties: {
+          title: { type: "string" },
+          description: { type: "string" },
+          ingredientsUsed: {
+            type: "array",
+            items: { type: "string" }
+          },
+          additionalIngredients: {
+            type: "array",
+            items: { type: "string" }
+          },
+          instructions: {
+            type: "array",
+            items: { type: "string" }
+          },
+          estimatedTime: { type: "string" },
+          difficulty: { type: "string" }
+        },
+        required: ["title", "description", "ingredientsUsed", "additionalIngredients", "instructions", "estimatedTime", "difficulty"]
+      }
+    }
+  },
+  required: ["summary", "zymioRecommendations", "aiSuggestions"]
 };
 
 /**
@@ -42,36 +94,12 @@ Match Percentage: ${r.matchData.matchPercentage}%
 
 INSTRUCTIONS:
 You are an expert chef AI for the Zymio platform.
-Your task is to analyze the Zymio recipes and the user's ingredients.
-You must return a raw JSON object (without markdown code blocks) matching the exact schema below.
+Your task is to analyze the Zymio recipes and the user's ingredients and return a structured response.
 
 CRITICAL RULES:
 1. DO NOT invent Zymio recipe IDs, authors, or metadata.
 2. If you recommend a Zymio recipe, use ONLY the exact "ID" provided in the AVAILABLE ZYMIO RECIPES list above.
 3. ${needsAiSuggestions ? 'The user did not find enough strong Zymio matches. Please generate 2-3 creative AI recipe suggestions using their ingredients.' : 'You do not need to generate AI suggestions, just recommend from Zymio.'}
-
-SCHEMA:
-{
-  "summary": "A friendly introductory sentence about what they can cook.",
-  "zymioRecommendations": [
-    {
-      "recipeId": "The exact ID from the list",
-      "reason": "Why this is a good choice based on their ingredients",
-      "tips": ["Tip 1", "Tip 2"]
-    }
-  ],
-  "aiSuggestions": [
-    {
-      "title": "Recipe Name",
-      "description": "Short description",
-      "ingredientsUsed": ["ingredient 1"],
-      "additionalIngredients": ["ingredient 2"],
-      "instructions": ["Step 1", "Step 2"],
-      "estimatedTime": "e.g., 20 mins",
-      "difficulty": "Easy/Medium/Hard"
-    }
-  ]
-}
 `;
 
   try {
@@ -80,24 +108,23 @@ SCHEMA:
       contents: promptContext,
       config: {
         responseMimeType: "application/json",
+        responseSchema: responseSchema,
         temperature: 0.7,
       }
     });
 
     let resultText = response.text;
     
-    // Strip potential markdown formatting (```json ... ```)
-    resultText = resultText.replace(/^```(?:json)?/im, '').replace(/```$/im, '').trim();
-
+    // Safety check just in case, though structure output enforces valid JSON
     let parsed;
     try {
       parsed = JSON.parse(resultText);
     } catch (parseError) {
-      console.error('Failed to parse Gemini output. Raw text was:', resultText);
-      throw parseError;
+      console.error('Failed to parse Gemini structured output. Raw text was:', resultText);
+      throw new Error('Invalid Gemini recommendation response');
     }
     
-    // Ensure the basic structure exists even if Gemini hallucinates slightly
+    // Minimal validation to guarantee we return arrays as expected by the controller
     return {
       summary: parsed.summary || 'Here are some ideas for you!',
       zymioRecommendations: Array.isArray(parsed.zymioRecommendations) ? parsed.zymioRecommendations : [],

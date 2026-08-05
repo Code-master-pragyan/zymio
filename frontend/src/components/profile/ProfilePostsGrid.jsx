@@ -8,7 +8,7 @@ export function ProfilePostsGrid({ recipes, isOwner, onDeleteSuccess }) {
   const [selectedIndex, setSelectedIndex] = useState(0);
 
   if (!recipes || recipes.length === 0) {
-    return <ProfileEmptyState />;
+    return <ProfileEmptyState isOwner={isOwner} />;
   }
 
   const handlePostClick = (index) => {

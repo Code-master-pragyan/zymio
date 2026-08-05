@@ -45,7 +45,7 @@ export function Profile() {
   }
 
   return (
-    <PageContainer grid={false} className="py-8 px-0 sm:px-6 lg:px-8 max-w-5xl flex-1 min-h-0 overflow-y-auto no-scrollbar pb-20">
+    <PageContainer grid={false} className="py-8 px-0 sm:px-6 lg:px-8 max-w-5xl flex-1 pb-20">
       <div className="flex flex-col">
         
         {/* Top Section with Light Orange Border */}
