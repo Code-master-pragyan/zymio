@@ -4,7 +4,7 @@
  * redirects human users to the frontend recipe page.
  */
 export const getRecipeShareUrl = (recipeId) => {
-  const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+  const apiUrl = import.meta.env.VITE_API_URL;
   return `${apiUrl}/share/recipe/${recipeId}`;
 };
 

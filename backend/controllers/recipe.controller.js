@@ -280,7 +280,7 @@ const shareRecipePreview = async (req, res, next) => {
       }
     }
 
-    const clientUrl = process.env.CLIENT_URL || 'http://localhost:5173';
+    const clientUrl = process.env.CLIENT_URL;
     const postUrl = `${clientUrl}/recipes/${id}`;
 
     const html = `
