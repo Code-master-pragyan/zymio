@@ -5,7 +5,6 @@ import {
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { getRecipeSuggestions } from "../../api/ai";
-import { RecipeCard } from '../recipes/components/RecipeCard';
 import { decimalToFraction } from "../../utils/formatters";
 import { PageContainer } from "../../components/layout/PageContainer";
 import toast from "react-hot-toast";
