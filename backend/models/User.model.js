@@ -80,9 +80,9 @@ const userSchema = new mongoose.Schema(
         type: String,
         default: ''
       },
-      dietaryPreference: {
-        type: String,
-        default: ''
+      dietaryPreferences: {
+        primaryDiets: [{ type: String }],
+        dietaryTags: [{ type: String }]
       },
       language: {
         type: String,

@@ -30,7 +30,7 @@ const getProfileByUsername = async (req, res, next) => {
 
 const updateProfile = async (req, res, next) => {
   try {
-    const { fullName, bio, location, website, profileImage } = req.body;
+    const { fullName, bio, location, website, profileImage, dietaryPreferences } = req.body;
     
     const updateData = {};
     if (fullName !== undefined) updateData.fullName = fullName;
@@ -38,6 +38,9 @@ const updateProfile = async (req, res, next) => {
     if (location !== undefined) updateData.location = location;
     if (website !== undefined) updateData.website = website;
     if (profileImage !== undefined) updateData.profileImage = profileImage;
+    if (dietaryPreferences !== undefined) {
+      updateData['preferences.dietaryPreferences'] = dietaryPreferences;
+    }
 
     const updatedUser = await User.findByIdAndUpdate(
       req.user._id,

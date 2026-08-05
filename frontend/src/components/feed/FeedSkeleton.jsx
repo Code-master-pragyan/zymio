@@ -3,48 +3,41 @@ import { Skeleton } from "../ui/Skeleton";
 
 function SkeletonCard() {
   return (
-    <article className="rounded-xl border border-border bg-surface p-4 sm:p-5 shadow-sm">
+    <article className="bg-surface transition-all border-b border-border pb-4 sm:overflow-hidden">
       {/* Header */}
-      <div className="flex items-center gap-3 mb-4">
-        <Skeleton className="h-10 w-10 rounded-full shimmer" />
-        <div className="flex flex-col gap-2">
-          <Skeleton className="h-3 w-32 shimmer" />
-          <Skeleton className="h-2 w-24 shimmer" />
+      <div className="flex items-center justify-between px-4 py-3 sm:px-5 sm:py-4">
+        <div className="flex items-center gap-3">
+          <Skeleton className="w-8 h-8 sm:w-10 sm:h-10 rounded-full shimmer" />
+          <div className="flex flex-col gap-2">
+            <Skeleton className="h-4 w-24 shimmer" />
+            <Skeleton className="h-3 w-16 shimmer sm:hidden" />
+          </div>
         </div>
+        <Skeleton className="h-8 w-8 rounded-full shimmer" />
       </div>
 
-      {/* Recipe Content */}
-      <div className="rounded-xl overflow-hidden border border-border">
-        {/* Image */}
-        <Skeleton className="aspect-[16/9] w-full rounded-none shimmer" />
-
-        {/* Details */}
-        <div className="p-4 bg-gray-50/50">
-          <Skeleton className="h-5 w-3/4 mb-3 shimmer" />
-          <Skeleton className="h-3 w-full mb-2 shimmer" />
-          <Skeleton className="h-3 w-5/6 mb-4 shimmer" />
-          
-          <div className="flex gap-4 mb-4">
-            <Skeleton className="h-4 w-16 shimmer" />
-            <Skeleton className="h-4 w-16 shimmer" />
-            <Skeleton className="h-4 w-24 shimmer" />
-          </div>
-
-          <div className="flex gap-2">
-            <Skeleton className="h-6 w-20 rounded-full shimmer" />
-            <Skeleton className="h-6 w-16 rounded-full shimmer" />
-          </div>
-        </div>
+      {/* Recipe Content (Media) */}
+      <div className="relative w-full overflow-hidden">
+        <Skeleton className="aspect-square w-full rounded-none shimmer" />
       </div>
 
       {/* Actions */}
-      <div className="flex items-center justify-between pt-4 mt-4 border-t border-border">
-        <div className="flex gap-4">
-          <Skeleton className="h-6 w-12 rounded-full shimmer" />
-          <Skeleton className="h-6 w-12 rounded-full shimmer" />
-          <Skeleton className="h-6 w-6 rounded-full shimmer" />
+      <div className="px-4 sm:px-5 pt-2">
+        <div className="flex items-center justify-between">
+          <div className="flex gap-2 -ml-2">
+            <Skeleton className="h-8 w-12 rounded-full shimmer" />
+            <Skeleton className="h-8 w-12 rounded-full shimmer" />
+            <Skeleton className="h-8 w-12 rounded-full shimmer" />
+            <Skeleton className="h-8 w-8 rounded-full shimmer" />
+          </div>
+          <Skeleton className="h-8 w-8 rounded-full shimmer -mr-2" />
         </div>
-        <Skeleton className="h-6 w-6 rounded-full shimmer" />
+      </div>
+
+      {/* Caption & Details Section */}
+      <div className="px-4 sm:px-5 mt-3 sm:pb-5 space-y-2">
+        <Skeleton className="h-4 w-3/4 shimmer" />
+        <Skeleton className="h-4 w-1/3 shimmer" />
       </div>
     </article>
   );
@@ -52,7 +45,7 @@ function SkeletonCard() {
 
 export function FeedSkeleton({ count = 3 }) {
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-0">
       {Array.from({ length: count }).map((_, i) => (
         <SkeletonCard key={i} />
       ))}

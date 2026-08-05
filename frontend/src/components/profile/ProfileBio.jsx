@@ -4,7 +4,7 @@ import { cn } from "../../utils/cn";
 
 export function ProfileBio({ bio, location, website, className }) {
   return (
-    <div className={cn("flex flex-col gap-3 max-w-2xl text-center sm:text-left", className)}>
+    <div className={cn("flex flex-col gap-3 max-w-2xl text-left", className)}>
       <div>
         <h3 className="text-base font-semibold text-text-primary mb-1">Bio</h3>
         {bio ? (
@@ -17,7 +17,7 @@ export function ProfileBio({ bio, location, website, className }) {
       </div>
 
       {(location || website) && (
-        <div className="flex flex-wrap items-center justify-center sm:justify-start gap-4 mt-2 text-sm text-text-secondary">
+        <div className="flex flex-wrap items-center justify-start gap-4 mt-2 text-sm text-text-secondary">
           {location && (
             <div className="flex items-center gap-1.5">
               <MapPin className="w-4 h-4 text-primary" />

@@ -1,10 +1,8 @@
 const express = require('express');
 const router = express.Router();
-const { placeholder } = require('../controllers/ai.controller');
+const { getRecipeSuggestions } = require('../controllers/ai.controller');
+const auth = require('../middlewares/auth');
 
-router.get('/', placeholder);
-router.post('/', placeholder);
-router.put('/', placeholder);
-router.delete('/', placeholder);
+router.post('/recipe-suggestions', auth, getRecipeSuggestions);
 
 module.exports = router;

@@ -8,6 +8,7 @@ import { FeedEmptyState } from "./FeedEmptyState";
 import { useFeed } from "../../hooks/useFeed";
 import { useAuth } from "../../context/AuthContext";
 import { Button } from "../ui/Button";
+import { FeedUploadProgress } from "./FeedUploadProgress";
 
 export function Feed() {
   const { isAuthenticated } = useAuth();
@@ -51,11 +52,14 @@ export function Feed() {
   }
 
   return (
-    <div className="flex flex-col gap-6 max-w-2xl mx-auto w-full">
-      <FeedSearch />
+    <div className="flex flex-col gap-0 sm:gap-6 max-w-2xl mx-auto w-full">
+      <div className="px-4 sm:px-0">
+        <FeedSearch />
+      </div>
       
       {/* Feed Content */}
-      <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-0 w-full">
+        <FeedUploadProgress />
         {loading ? (
           <FeedSkeleton count={3} />
         ) : posts.length === 0 ? (

@@ -7,6 +7,9 @@ const Collection = require('./Collection.model');
 const MealPlan = require('./MealPlan.model');
 const Notification = require('./Notification.model');
 const Like = require('./Like.model');
+const Tip = require('./Tip.model');
+const CreatorPaymentProfile = require('./CreatorPaymentProfile.model');
+const GroceryList = require('./GroceryList.model');
 
 module.exports = {
   User,
@@ -17,5 +20,8 @@ module.exports = {
   Collection,
   MealPlan,
   Notification,
-  Like
+  Like,
+  Tip,
+  CreatorPaymentProfile,
+  GroceryList
 };

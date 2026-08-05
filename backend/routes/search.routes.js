@@ -1,10 +1,8 @@
 const express = require('express');
 const router = express.Router();
-const { placeholder } = require('../controllers/search.controller');
+const auth = require('../middlewares/auth');
+const { searchRecipes } = require('../controllers/search.controller');
 
-router.get('/', placeholder);
-router.post('/', placeholder);
-router.put('/', placeholder);
-router.delete('/', placeholder);
+router.get('/recipes', auth, searchRecipes);
 
 module.exports = router;

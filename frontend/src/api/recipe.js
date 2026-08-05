@@ -24,3 +24,11 @@ export const getUserRecipes = async (username) => {
   const response = await api.get(`/recipes/user/${username}`);
   return response.data.data;
 };
+
+export const searchRecipes = async (query, diet = '', tags = '') => {
+  const params = { q: query };
+  if (diet) params.diet = diet;
+  if (tags) params.tags = tags;
+  const response = await api.get('/search/recipes', { params });
+  return response.data.data;
+};

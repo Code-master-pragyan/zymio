@@ -24,3 +24,8 @@ export const getFollowing = async (userId) => {
   const response = await api.get(`/users/${userId}/following`);
   return response.data.data;
 };
+
+export const getSuggestedUsers = async () => {
+  const response = await api.get('/users/suggested');
+  return response.data.data;
+};

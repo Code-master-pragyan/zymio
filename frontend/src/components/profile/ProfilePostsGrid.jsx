@@ -19,7 +19,7 @@ export function ProfilePostsGrid({ recipes, isOwner, onDeleteSuccess }) {
   return (
     <>
       <div className="flex flex-col mt-4 sm:mt-8 mb-8">
-        <h2 className="text-xl sm:text-2xl font-bold text-text-primary border-b border-border/50 pb-4 mb-4">
+        <h2 className="text-xl sm:text-2xl font-bold text-text-primary border-b border-border/50 pb-4 mb-4 px-4 sm:px-0">
           Posts
         </h2>
         

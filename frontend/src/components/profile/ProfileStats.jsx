@@ -19,10 +19,10 @@ export function ProfileStats({ user, className, onFollowersClick, onFollowingCli
             stat.interactive && "cursor-pointer hover:opacity-70"
           )}
         >
-          <span className="text-xl sm:text-2xl font-bold text-text-primary">
+          <span className="text-base sm:text-xl font-bold text-text-primary">
             {stat.value}
           </span>
-          <span className="text-sm sm:text-base text-text-secondary">
+          <span className="text-xs sm:text-sm text-text-secondary">
             {stat.label}
           </span>
         </div>

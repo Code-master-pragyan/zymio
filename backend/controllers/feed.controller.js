@@ -1,10 +1,12 @@
 const { Recipe, Follow, Like, SavedRecipe } = require('../models');
 const { sendResponse } = require('../utils/response');
+const { DIET_COMPATIBILITY_MAP, DIET_FILTER_MAP } = require('../utils/dietary.constants');
+const { User } = require('../models');
 
 const getFeed = async (req, res, next) => {
   try {
     const currentUserId = req.user._id;
-    const { cursor, limit = 10 } = req.query;
+    const { cursor, limit = 10, diet, tags } = req.query;
     const limitNum = parseInt(limit, 10);
 
     // 1. Get all users the current user is following
@@ -20,6 +22,36 @@ const getFeed = async (req, res, next) => {
       visibility: 'public',
       status: 'published'
     };
+
+    // Get user preferences if no query filters are provided
+    let activeDiet = diet;
+    let isExplicitFilter = !!diet;
+    let activeTags = tags ? tags.split(',') : [];
+
+    if (!activeDiet && (!tags || tags.length === 0)) {
+      const user = await User.findById(currentUserId).lean();
+      if (user?.preferences?.dietaryPreferences) {
+        if (user.preferences.dietaryPreferences.primaryDiets?.length > 0) {
+          activeDiet = user.preferences.dietaryPreferences.primaryDiets[0];
+          isExplicitFilter = false;
+        }
+        if (user.preferences.dietaryPreferences.dietaryTags?.length > 0) {
+          activeTags = user.preferences.dietaryPreferences.dietaryTags;
+        }
+      }
+    }
+
+    if (activeDiet) {
+      if (isExplicitFilter && DIET_FILTER_MAP[activeDiet]) {
+        query.primaryDiet = { $in: DIET_FILTER_MAP[activeDiet] };
+      } else if (!isExplicitFilter && DIET_COMPATIBILITY_MAP[activeDiet]) {
+        query.primaryDiet = { $in: DIET_COMPATIBILITY_MAP[activeDiet] };
+      }
+    }
+
+    if (activeTags.length > 0) {
+      query.dietaryTags = { $all: activeTags };
+    }
 
     if (cursor) {
       query.createdAt = { $lt: new Date(cursor) };

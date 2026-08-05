@@ -21,7 +21,6 @@ export const mockFeed = [
       difficulty: "Advanced",
       cuisine: "French",
       servings: 8,
-      calories: "220 kcal",
       tags: ["Vegetarian", "Baking"],
     },
     engagement: {
@@ -54,7 +53,6 @@ export const mockFeed = [
       difficulty: "Easy",
       cuisine: "Italian",
       servings: 2,
-      calories: "550 kcal",
       tags: ["Seafood", "Quick Meals"],
     },
     engagement: {
@@ -87,7 +85,6 @@ export const mockFeed = [
       difficulty: "Easy",
       cuisine: "Mediterranean",
       servings: 4,
-      calories: "320 kcal",
       tags: ["Vegetarian", "Healthy", "Salad"],
     },
     engagement: {
@@ -120,7 +117,6 @@ export const mockFeed = [
       difficulty: "Medium",
       cuisine: "American",
       servings: 4,
-      calories: "450 kcal",
       tags: ["Breakfast", "Vegetarian", "Sweet"],
     },
     engagement: {

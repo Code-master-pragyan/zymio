@@ -20,6 +20,12 @@ const uploadRoutes = require('./routes/upload.routes');
 const likeRoutes = require('./routes/like.routes');
 const { postCommentRouter, commentActionRouter } = require('./routes/comment.routes');
 const { savedActionRouter, savedQueryRouter } = require('./routes/saved.routes');
+const shareRoutes = require('./routes/share.routes');
+const tipRoutes = require('./routes/tip.routes');
+const earningsRoutes = require('./routes/earnings.routes');
+const webhookRoutes = require('./routes/webhook.routes');
+const exploreRoutes = require('./routes/explore.routes');
+const groceryRoutes = require('./routes/grocery.routes');
 
 const app = express();
 
@@ -27,7 +33,11 @@ const app = express();
 app.use(cors({ origin: process.env.CLIENT_URL, credentials: true }));
 app.use(helmet());
 app.use(morgan('dev'));
-app.use(express.json());
+app.use(express.json({
+  verify: (req, res, buf) => {
+    req.rawBody = buf;
+  }
+}));
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
 
@@ -47,6 +57,12 @@ app.use('/api/meals', mealRoutes);
 app.use('/api/search', searchRoutes);
 app.use('/api/notifications', notificationRoutes);
 app.use('/api/upload', uploadRoutes);
+app.use('/api/share', shareRoutes);
+app.use('/api/tips', tipRoutes);
+app.use('/api/earnings', earningsRoutes);
+app.use('/api/webhooks', webhookRoutes);
+app.use('/api/explore', exploreRoutes);
+app.use('/api/grocery', groceryRoutes);
 
 // Post interactions
 app.use('/api/posts', likeRoutes);

@@ -1,8 +1,10 @@
 const mongoose = require('mongoose');
+const { PRIMARY_DIETS } = require('../utils/dietary.constants');
 
 const ingredientSchema = new mongoose.Schema(
   {
     ingredientName: { type: String, required: true, trim: true },
+    normalizedName: { type: String, trim: true },
     quantity: { type: Number, required: true },
     unit: { type: String, required: true, trim: true },
     optional: { type: Boolean, default: false }
@@ -22,11 +24,22 @@ const stepSchema = new mongoose.Schema(
 
 const nutritionSchema = new mongoose.Schema(
   {
-    calories: { type: Number, default: 0 },
-    protein: { type: Number, default: 0 },
-    carbs: { type: Number, default: 0 },
-    fat: { type: Number, default: 0 },
-    fiber: { type: Number, default: 0 }
+    calories: { type: Number },
+    protein: { type: Number },
+    carbohydrates: { type: Number },
+    fat: { type: Number },
+    fiber: { type: Number },
+    sugar: { type: Number },
+    sodium: { type: Number }
+  },
+  { _id: false }
+);
+
+const mediaSchema = new mongoose.Schema(
+  {
+    type: { type: String, enum: ['image', 'video'], required: true },
+    url: { type: String, required: true },
+    publicId: { type: String }
   },
   { _id: false }
 );
@@ -51,6 +64,7 @@ const recipeSchema = new mongoose.Schema(
       trim: true
     },
     ingredients: [ingredientSchema],
+    normalizedIngredients: [{ type: String, trim: true }],
     steps: [stepSchema],
     cookTime: {
       type: Number,
@@ -78,6 +92,12 @@ const recipeSchema = new mongoose.Schema(
       type: String,
       trim: true
     },
+    primaryDiet: {
+      type: String,
+      enum: [...PRIMARY_DIETS],
+      default: 'unclassified',
+      index: true
+    },
     dietaryTags: [
       {
         type: String,
@@ -92,6 +112,7 @@ const recipeSchema = new mongoose.Schema(
       type: String,
       default: ''
     },
+    media: [mediaSchema],
     nutrition: nutritionSchema,
     likesCount: {
       type: Number,
@@ -138,8 +159,10 @@ const recipeSchema = new mongoose.Schema(
   }
 );
 
-// Index on dietaryTags
+// Indexes
 recipeSchema.index({ dietaryTags: 1 });
+recipeSchema.index({ normalizedIngredients: 1 });
+recipeSchema.index({ visibility: 1, status: 1, createdAt: -1, _id: -1 });
 recipeSchema.index({ createdAt: -1 });
 
 const Recipe = mongoose.model('Recipe', recipeSchema);

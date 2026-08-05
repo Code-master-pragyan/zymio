@@ -56,22 +56,22 @@ export function ProfileActions({ className, isOwner, onEditClick, userId }) {
   };
 
   return (
-    <div className={`flex flex-wrap items-center justify-center sm:justify-start gap-4 ${className || ""}`}>
+    <div className={`flex flex-nowrap overflow-x-auto no-scrollbar items-center justify-start gap-3 sm:gap-4 pb-2 sm:pb-0 ${className || ""}`}>
       {isOwner ? (
         <>
-          <Button variant="primary" className="flex items-center gap-2" onClick={() => navigate('/post-recipe')}>
+          <Button variant="primary" size="sm" className="flex items-center gap-2 shrink-0" onClick={() => navigate('/post-recipe')}>
             <Plus className="w-4 h-4" />
             Post Recipe
           </Button>
-          <Button variant="outline" className="flex items-center gap-2" onClick={onEditClick}>
+          <Button variant="outline" size="sm" className="flex items-center gap-2 shrink-0" onClick={onEditClick}>
             <UserPen className="w-4 h-4" />
             Edit Profile
           </Button>
-          <Button variant="outline" className="flex items-center gap-2" onClick={handleShare}>
+          <Button variant="outline" size="sm" className="flex items-center gap-2 shrink-0" onClick={handleShare}>
             <Share2 className="w-4 h-4" />
             Share Profile
           </Button>
-          <Button variant="outline" className="flex items-center gap-2">
+          <Button variant="outline" size="sm" className="flex items-center gap-2 shrink-0">
             <Settings className="w-4 h-4" />
             Settings
           </Button>
@@ -80,7 +80,8 @@ export function ProfileActions({ className, isOwner, onEditClick, userId }) {
         <>
           <Button
             variant={isFollowing ? "outline" : "primary"}
-            className="flex items-center gap-2 min-w-[120px]"
+            size="sm"
+            className="flex items-center gap-2 min-w-[120px] shrink-0"
             onClick={handleFollow}
             disabled={followLoading || statusLoading}
           >
@@ -98,7 +99,7 @@ export function ProfileActions({ className, isOwner, onEditClick, userId }) {
               </>
             )}
           </Button>
-          <Button variant="outline" className="flex items-center gap-2" onClick={handleShare}>
+          <Button variant="outline" size="sm" className="flex items-center gap-2 shrink-0" onClick={handleShare}>
             <Share2 className="w-4 h-4" />
             Share Profile
           </Button>

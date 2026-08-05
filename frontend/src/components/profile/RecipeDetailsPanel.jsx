@@ -1,5 +1,8 @@
 import React from "react";
 import { X, Clock, Timer, Users, ChefHat } from "lucide-react";
+import { NutritionDetails } from "../nutrition/NutritionDetails";
+import { Badge } from "../ui/Badge";
+import { getDietLabel } from "../../utils/dietary.constants";
 
 export function RecipeDetailsPanel({ recipe, onClose }) {
   if (!recipe) return null;
@@ -22,16 +25,7 @@ export function RecipeDetailsPanel({ recipe, onClose }) {
 
       {/* Scrollable Content */}
       <div className="flex-1 overflow-y-auto no-scrollbar">
-        {/* Recipe Image Thumbnail */}
-        {recipe.recipeImage && (
-          <div className="px-5 pt-5">
-            <img
-              src={recipe.recipeImage}
-              alt={recipe.title}
-              className="w-full h-40 object-cover rounded-xl"
-            />
-          </div>
-        )}
+
 
         <div className="px-5 py-5 space-y-6">
           {/* Title & Description */}
@@ -60,6 +54,25 @@ export function RecipeDetailsPanel({ recipe, onClose }) {
               <span className="text-sm font-semibold text-text-primary">{recipe.servings || 1}</span>
             </div>
           </div>
+
+          {/* Dietary Types */}
+          {((recipe.primaryDiet && recipe.primaryDiet !== 'unclassified') || (recipe.dietaryTags && recipe.dietaryTags.length > 0)) && (
+            <div>
+              <h5 className="text-sm font-semibold text-text-primary mb-3 uppercase tracking-wide">Dietary Types</h5>
+              <div className="flex flex-wrap gap-2">
+                {recipe.primaryDiet && recipe.primaryDiet !== 'unclassified' && (
+                  <Badge variant="default" className="bg-primary/10 text-primary border-primary/20">
+                    {getDietLabel(recipe.primaryDiet)}
+                  </Badge>
+                )}
+                {recipe.dietaryTags && recipe.dietaryTags.map(tag => (
+                  <Badge key={tag} variant="outline" className="text-text-secondary">
+                    {getDietLabel(tag)}
+                  </Badge>
+                ))}
+              </div>
+            </div>
+          )}
 
           {/* Ingredients */}
           {recipe.ingredients && recipe.ingredients.length > 0 && (
@@ -98,8 +111,15 @@ export function RecipeDetailsPanel({ recipe, onClose }) {
             </div>
           )}
 
+          {/* Nutrition */}
+          {recipe.nutrition && Object.keys(recipe.nutrition).length > 0 && (
+            <div className="pt-4 border-t border-border/50">
+              <NutritionDetails nutrition={recipe.nutrition} />
+            </div>
+          )}
+
           {/* Visibility */}
-          <div className="flex items-center gap-2 text-xs text-text-secondary pt-2 border-t border-border/50">
+          <div className="flex items-center gap-2 text-xs text-text-secondary pt-4 border-t border-border/50">
             <span className="capitalize">{recipe.visibility || 'public'}</span>
             <span>•</span>
             <span>{new Date(recipe.createdAt).toLocaleDateString()}</span>

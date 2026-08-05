@@ -6,6 +6,8 @@ import { deleteRecipe } from "../../api/recipe";
 import { toggleLike } from "../../api/like";
 import { Avatar } from "../ui/Avatar";
 import { CommentModal } from "../comment/CommentModal";
+import { PostMediaCarousel } from "../media/PostMediaCarousel";
+import { ShareModal } from "../share/ShareModal";
 import { cn } from "../../utils/cn";
 
 function timeAgo(dateString) {
@@ -29,12 +31,12 @@ export function PostFeedItem({ recipe, onShowRecipeDetails, isOwner, onDeleteSuc
   const [isLiked, setIsLiked] = useState(recipe.isLiked || false);
   const [isSaved, setIsSaved] = useState(false);
   const [likeCount, setLikeCount] = useState(recipe.likesCount || 0);
-  const [imageError, setImageError] = useState(false);
   const [showOptions, setShowOptions] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [isLiking, setIsLiking] = useState(false);
   const [showHeartOverlay, setShowHeartOverlay] = useState(false);
   const [showCommentModal, setShowCommentModal] = useState(false);
+  const [isShareModalOpen, setIsShareModalOpen] = useState(false);
   const [commentsCount, setCommentsCount] = useState(recipe.commentsCount || 0);
   const heartRef = useRef(null);
   const overlayTimeoutRef = useRef(null);
@@ -187,27 +189,17 @@ export function PostFeedItem({ recipe, onShowRecipeDetails, isOwner, onDeleteSuc
 
       {/* Media — double-click to like */}
       <div
-        className="relative w-full bg-gray-100 flex items-center justify-center overflow-hidden min-h-[300px] cursor-pointer select-none"
-        onDoubleClick={handleDoubleClick}
+        className="relative w-full overflow-hidden"
       >
-        {!imageError && recipe.recipeImage ? (
-          <img
-            src={recipe.recipeImage}
-            alt={recipe.title}
-            className="w-full max-h-[700px] object-contain"
-            onError={() => setImageError(true)}
-            draggable={false}
-          />
-        ) : (
-          <div className="w-full h-full flex flex-col items-center justify-center bg-gray-50 text-text-secondary p-4 text-center absolute inset-0">
-             <ImageIcon className="w-12 h-12 mb-3 opacity-30" />
-             <span className="text-sm font-medium">Image could not be loaded</span>
-             <span className="text-xs mt-1 opacity-70">for {recipe.title || 'this recipe'}</span>
-          </div>
-        )}
+        <PostMediaCarousel 
+          mediaList={recipe.media && recipe.media.length > 0 
+            ? recipe.media 
+            : (recipe.recipeImage ? [{ type: 'image', url: recipe.recipeImage }] : [])} 
+          onDoubleClick={handleDoubleClick}
+        />
 
         {/* Heart Overlay Animation */}
-        {showHeartOverlay && (
+        {showHeartOverlay && ( 
           <div className="absolute inset-0 pointer-events-none flex items-center justify-center z-10">
             <Heart
               className="heart-burst absolute top-1/2 left-1/2 h-24 w-24 text-white drop-shadow-lg"
@@ -253,7 +245,10 @@ export function PostFeedItem({ recipe, onShowRecipeDetails, isOwner, onDeleteSuc
             <span className="text-sm font-semibold text-text-primary group-hover:text-gray-600">{commentsCount > 0 ? commentsCount.toLocaleString() : ''}</span>
           </button>
           
-          <button className="flex items-center gap-1.5 group cursor-pointer">
+          <button 
+            onClick={() => setIsShareModalOpen(true)}
+            className="flex items-center gap-1.5 group cursor-pointer"
+          >
             <Share2 className="h-6 w-6 text-text-primary hover:text-gray-600 transition-transform group-active:scale-90" />
             <span className="text-sm font-semibold text-text-primary group-hover:text-gray-600">{recipe.sharesCount > 0 ? recipe.sharesCount.toLocaleString() : ''}</span>
           </button>
@@ -322,7 +317,10 @@ export function PostFeedItem({ recipe, onShowRecipeDetails, isOwner, onDeleteSuc
           <div className="w-full bg-white rounded-t-2xl overflow-hidden pb-4">
             <div className="flex flex-col">
               <button 
-                onClick={() => setShowOptions(false)}
+                onClick={() => {
+                  setShowOptions(false);
+                  setIsShareModalOpen(true);
+                }}
                 className="flex items-center gap-4 px-6 py-4 text-left font-medium hover:bg-gray-50 transition-colors text-text-primary border-b border-gray-100 cursor-pointer w-full"
               >
                 <Share2 className="w-5 h-5 text-text-secondary" />
@@ -353,6 +351,12 @@ export function PostFeedItem({ recipe, onShowRecipeDetails, isOwner, onDeleteSuc
         onClose={() => setShowCommentModal(false)}
         post={mappedPost}
         onCommentCountUpdate={handleCommentCountUpdate}
+      />
+
+      <ShareModal 
+        isOpen={isShareModalOpen}
+        onClose={() => setIsShareModalOpen(false)}
+        recipe={recipe}
       />
     </article>
   );

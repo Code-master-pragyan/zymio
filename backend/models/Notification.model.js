@@ -15,7 +15,7 @@ const notificationSchema = new mongoose.Schema(
     },
     type: {
       type: String,
-      enum: ['like', 'comment', 'follow', 'save', 'recipe', 'system'],
+      enum: ['like', 'comment', 'follow', 'save', 'recipe', 'system', 'tip'],
       required: true
     },
     post: {
@@ -26,6 +26,10 @@ const notificationSchema = new mongoose.Schema(
     comment: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'Comment',
+      default: null
+    },
+    tipAmount: {
+      type: Number,
       default: null
     },
     // For grouping similar notifications (e.g., likes on the same post)

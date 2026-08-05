@@ -8,7 +8,7 @@
  */
 export const analyzeMedia = (file, previewUrl) => {
   return new Promise((resolve, reject) => {
-    const isVideo = file.type.startsWith('video/');
+    const isVideo = file.type.startsWith('video/') || file.name.match(/\.(mp4|mov|webm|avi|mkv)$/i);
 
     if (isVideo) {
       const video = document.createElement('video');

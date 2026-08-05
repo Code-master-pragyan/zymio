@@ -18,8 +18,8 @@ const uploadStream = (fileBuffer, folder = 'zymio_recipes') => {
 
   return new Promise((resolve, reject) => {
     const options = uploadPreset
-      ? { upload_preset: uploadPreset, folder, resource_type: 'auto' }
-      : { folder, resource_type: 'auto' };
+      ? { upload_preset: uploadPreset, folder, resource_type: 'auto', quality: 'auto:eco' }
+      : { folder, resource_type: 'auto', quality: 'auto:eco' };
 
     const stream = cloudinary.uploader.upload_stream(
       options,

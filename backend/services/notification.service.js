@@ -162,6 +162,24 @@ class NotificationService {
       type: 'follow'
     });
   }
+
+  /**
+   * Create Tip Notification
+   */
+  async handleTip(recipientId, actorId, postId, amount) {
+    if (recipientId.toString() === actorId.toString()) return null;
+
+    const notification = await Notification.create({
+      recipient: recipientId,
+      actor: actorId,
+      type: 'tip',
+      post: postId,
+      tipAmount: amount
+    });
+
+    await this.emitSocketEvent(recipientId, 'notification:new', notification);
+    return notification;
+  }
 }
 
 module.exports = new NotificationService();

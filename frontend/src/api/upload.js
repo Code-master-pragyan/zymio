@@ -1,3 +1,5 @@
+import axios from 'axios';
+
 const CLOUD_NAME = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME;
 const UPLOAD_PRESET = import.meta.env.VITE_CLOUDINARY_UPLOAD_PRESET;
 
@@ -8,33 +10,35 @@ const UPLOAD_PRESET = import.meta.env.VITE_CLOUDINARY_UPLOAD_PRESET;
  *
  * @param {File} file - The file to upload
  * @param {string} [folder] - Optional destination folder on Cloudinary
+ * @param {function} [onUploadProgress] - Callback for progress
  * @returns {Promise<{ url: string, public_id: string }>} The upload result
  */
-export const uploadFile = async (file, folder = 'zymio_recipes') => {
+export const uploadFile = async (file, folder = 'zymio_recipes', onUploadProgress) => {
   const formData = new FormData();
   formData.append('file', file);
   formData.append('upload_preset', UPLOAD_PRESET);
   formData.append('folder', folder);
 
-  const response = await fetch(
-    `https://api.cloudinary.com/v1_1/${CLOUD_NAME}/auto/upload`,
-    {
-      method: 'POST',
-      body: formData
-    }
-  );
+  try {
+    const response = await axios.post(
+      `https://api.cloudinary.com/v1_1/${CLOUD_NAME}/auto/upload`,
+      formData,
+      {
+        headers: {
+          'Content-Type': 'multipart/form-data',
+        },
+        onUploadProgress,
+      }
+    );
 
-  if (!response.ok) {
-    const errorData = await response.json().catch(() => ({}));
-    throw new Error(errorData?.error?.message || `Upload failed with status ${response.status}`);
+    const data = response.data;
+    return {
+      url: data.secure_url,
+      public_id: data.public_id,
+      bytes: data.bytes,
+      format: data.format
+    };
+  } catch (error) {
+    throw new Error(error.response?.data?.error?.message || `Upload failed: ${error.message}`);
   }
-
-  const data = await response.json();
-
-  return {
-    url: data.secure_url,
-    public_id: data.public_id,
-    bytes: data.bytes,
-    format: data.format
-  };
 };

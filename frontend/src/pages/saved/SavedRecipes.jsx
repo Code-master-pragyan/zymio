@@ -43,11 +43,11 @@ export function SavedRecipes() {
   }, [handleObserver]);
 
   return (
-    <PageContainer className="flex-1 min-h-0 py-8">
-      <div className="w-full h-full overflow-y-auto feed-scrollbar pr-4 pb-8 flex flex-col gap-6 max-w-2xl mx-auto">
+    <PageContainer className="flex-1 min-h-0 py-8 px-0 sm:px-6 lg:px-8">
+      <div className="w-full h-full overflow-y-auto feed-scrollbar pr-0 lg:pr-4 pb-8 flex flex-col max-w-2xl mx-auto">
         
         {/* Header Section */}
-        <div className="mb-2">
+        <div className="mb-2 px-4 sm:px-0 mt-4 sm:mt-0">
           <h1 className="text-3xl font-bold text-text-primary mb-2">Saved Recipes</h1>
           <p className="text-text-secondary flex items-center justify-between">
             <span>Your favourite recipes saved for later.</span>
@@ -56,12 +56,12 @@ export function SavedRecipes() {
         </div>
 
         {/* Controls Section */}
-        <div className="flex justify-end mb-4">
+        <div className="flex justify-end mb-4 px-4 sm:px-0">
           <SavedFilters currentSort={sortBy} onSortChange={setSortBy} />
         </div>
 
         {/* Content Section */}
-        <div className="flex flex-col gap-6">
+        <div className="flex flex-col gap-0 w-full">
           {loading ? (
             <FeedSkeleton count={3} />
           ) : recipes.length === 0 ? (

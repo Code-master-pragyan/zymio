@@ -1,7 +1,11 @@
 const mongoose = require('mongoose');
 
-const mealSchema = new mongoose.Schema(
+const mealDaySchema = new mongoose.Schema(
   {
+    date: {
+      type: Date,
+      required: true
+    },
     breakfast: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'Recipe',
@@ -16,20 +20,14 @@ const mealSchema = new mongoose.Schema(
       type: mongoose.Schema.Types.ObjectId,
       ref: 'Recipe',
       default: null
-    },
-    snacks: [
-      {
-        type: mongoose.Schema.Types.ObjectId,
-        ref: 'Recipe'
-      }
-    ]
+    }
   },
   { _id: false }
 );
 
 const mealPlanSchema = new mongoose.Schema(
   {
-    owner: {
+    user: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'User',
       required: true,
@@ -39,12 +37,15 @@ const mealPlanSchema = new mongoose.Schema(
       type: Date,
       required: true
     },
-    days: [mealSchema]
+    meals: [mealDaySchema]
   },
   {
     timestamps: true
   }
 );
+
+// Prevent duplicate weekly plans for the same user
+mealPlanSchema.index({ user: 1, weekStart: 1 }, { unique: true });
 
 const MealPlan = mongoose.model('MealPlan', mealPlanSchema);
 module.exports = MealPlan;

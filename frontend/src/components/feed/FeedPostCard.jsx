@@ -25,11 +25,11 @@ export const FeedPostCard = React.memo(function FeedPostCard({ post, onLikeUpdat
         description: post.description,
         image: post.recipeImage || "https://images.unsplash.com/photo-1495195134817-aeb325a55b65?auto=format&fit=crop&w=800&q=80", // fallback
         video: post.recipeVideo || null,
+        media: post.media || [],
         cookTime: `${post.cookTime} mins`,
         difficulty: post.difficulty?.charAt(0).toUpperCase() + post.difficulty?.slice(1) || 'Medium',
         cuisine: post.cuisine || "Global",
         servings: post.servings,
-        calories: post.nutrition?.calories ? `${post.nutrition.calories} kcal` : "N/A",
         tags: post.dietaryTags || [],
       },
       engagement: {
@@ -47,6 +47,7 @@ export const FeedPostCard = React.memo(function FeedPostCard({ post, onLikeUpdat
     <>
       <RecipePostCard 
         post={mappedPost} 
+        rawRecipe={post}
         onLikeUpdate={onLikeUpdate} 
         onCommentClick={() => setIsCommentModalOpen(true)}
         onSaveUpdate={onSaveUpdate}

@@ -35,6 +35,7 @@ export function NotificationItem({ notification, onRead, onCloseSidebar }) {
     aggregationCount,
     post,
     comment,
+    tipAmount,
     createdAt,
     isRead
   } = notification;
@@ -60,7 +61,7 @@ export function NotificationItem({ notification, onRead, onCloseSidebar }) {
     }
     
     // Navigate based on type
-    if (type === 'like' || type === 'comment') {
+    if (type === 'like' || type === 'comment' || type === 'tip') {
       if (post && post._id) {
         navigate(`/recipes/${post._id}`); // Assuming recipes is the route
       }
@@ -77,6 +78,11 @@ export function NotificationItem({ notification, onRead, onCloseSidebar }) {
   const generateText = () => {
     if (type === 'follow') return 'started following you.';
     if (type === 'comment') return `commented: ${comment?.content || 'on your recipe.'}`;
+    if (type === 'tip') return (
+      <span>
+        tipped <span className="font-bold text-[#FF9F1C]">₹{tipAmount}</span> on your recipe.
+      </span>
+    );
     if (type === 'like') {
       if (aggregationCount > 1 && previewActors && previewActors.length > 0) {
         const othersCount = aggregationCount - 1;

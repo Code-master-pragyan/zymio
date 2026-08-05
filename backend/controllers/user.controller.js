@@ -183,4 +183,37 @@ const getFollowing = async (req, res, next) => {
   }
 };
 
-module.exports = { searchUsers, toggleFollow, checkFollowStatus, getFollowers, getFollowing };
+const getSuggestedUsers = async (req, res, next) => {
+  try {
+    const currentUserId = req.user._id;
+    
+    // Find active users excluding current user, sorted by followersCount desc, then username
+    const users = await User.find({
+      _id: { $ne: currentUserId },
+      status: 'active'
+    })
+      .select('username fullName profileImage followersCount followingCount isVerified')
+      .sort({ followersCount: -1, username: 1 })
+      .limit(5)
+      .lean();
+
+    // Check if current user is following them
+    const followDocs = await Follow.find({
+      follower: currentUserId,
+      following: { $in: users.map(u => u._id) }
+    }).lean();
+
+    const followingSet = new Set(followDocs.map(f => f.following.toString()));
+
+    const result = users.map(user => ({
+      ...user,
+      isFollowing: followingSet.has(user._id.toString())
+    }));
+
+    sendResponse(res, 200, result, 'Suggested users retrieved successfully');
+  } catch (error) {
+    next(error);
+  }
+};
+
+module.exports = { searchUsers, toggleFollow, checkFollowStatus, getFollowers, getFollowing, getSuggestedUsers };

@@ -1,14 +1,16 @@
 import React from "react";
-import { User, Search, Bookmark, Settings, PlusCircle, LogOut } from "lucide-react";
+import { User, Search, Bookmark, Settings, PlusCircle, LogOut, DollarSign, Compass, ShoppingCart } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import { Avatar } from "../ui/Avatar";
 
 const navItems = [
   { icon: User, label: "Profile", path: "/profile" },
+  { icon: Compass, label: "Explore", path: "/explore" },
   { icon: Search, label: "Search", path: "/search" },
   { icon: Bookmark, label: "Saved Recipes", path: "/saved" },
-  { icon: Settings, label: "Settings" },
+  { icon: DollarSign, label: "Earnings", path: "/earnings" },
+  { icon: Settings, label: "Settings", path: "/settings" },
 ];
 
 export function UserNavigation() {

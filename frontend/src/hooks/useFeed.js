@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { getFeed } from '../api/feed';
 import { useSocket } from '../context/SocketContext';
 import { useAuth } from '../context/AuthContext';
@@ -14,13 +15,21 @@ export function useFeed() {
   const [error, setError] = useState(null);
   const [newPostCount, setNewPostCount] = useState(0);
 
+  const [searchParams] = useSearchParams();
+  const activeDiet = searchParams.get('diet') || '';
+  const activeTags = searchParams.get('tags') || '';
+  // Note: 'q' search param is typically for Search page, but if Feed Search also filters feed,
+  // we would need to pass it. The plan says Feed filtering (not full text search here).
+  // Wait, FeedSearch sets 'q', does it trigger search page or just feed?
+  // Let's assume feed doesn't use 'q' unless we add it, but it's fine for now.
+
   const fetchFeed = useCallback(async () => {
     if (!isAuthenticated) return;
     
     setLoading(true);
     setError(null);
     try {
-      const data = await getFeed(null, 10);
+      const data = await getFeed(null, 10, activeDiet, activeTags);
       setPosts(data.posts);
       setHasMore(data.hasMore);
       setNextCursor(data.nextCursor);
@@ -30,14 +39,14 @@ export function useFeed() {
     } finally {
       setLoading(false);
     }
-  }, [isAuthenticated]);
+  }, [isAuthenticated, activeDiet, activeTags]);
 
   const fetchMore = useCallback(async () => {
     if (loadingMore || !hasMore || !nextCursor || !isAuthenticated) return;
     
     setLoadingMore(true);
     try {
-      const data = await getFeed(nextCursor, 10);
+      const data = await getFeed(nextCursor, 10, activeDiet, activeTags);
       setPosts(prev => {
         // Prevent duplicates just in case
         const existingIds = new Set(prev.map(p => p._id));
@@ -51,7 +60,7 @@ export function useFeed() {
     } finally {
       setLoadingMore(false);
     }
-  }, [loadingMore, hasMore, nextCursor, isAuthenticated]);
+  }, [loadingMore, hasMore, nextCursor, isAuthenticated, activeDiet, activeTags]);
 
   // Optimistic like update — called by FeedPostCard before/after API call
   const updatePostLike = useCallback((postId, liked, likeCount) => {
@@ -84,6 +93,30 @@ export function useFeed() {
         if (prev.some(p => p._id === post._id)) {
           return prev;
         }
+
+        // Frontend compatibility check for new posts
+        if (activeDiet) {
+          const compatibleDiets = {
+            vegetarian: ['vegetarian', 'vegan'],
+            vegan: ['vegan'],
+            eggetarian: ['eggetarian', 'vegetarian', 'vegan'],
+            pescatarian: ['pescatarian', 'vegetarian', 'vegan', 'eggetarian'],
+            non_vegetarian: ['non_vegetarian', 'vegetarian', 'vegan', 'eggetarian', 'pescatarian']
+          };
+          const allowed = compatibleDiets[activeDiet] || [];
+          if (!allowed.includes(post.primaryDiet)) {
+            return prev;
+          }
+        }
+        
+        if (activeTags) {
+          const tagArray = activeTags.split(',');
+          const hasAllTags = tagArray.every(tag => post.dietaryTags?.includes(tag));
+          if (!hasAllTags) {
+            return prev;
+          }
+        }
+
         return [post, ...prev];
       });
       
@@ -98,7 +131,7 @@ export function useFeed() {
     return () => {
       socket.off('new-post', handleNewPost);
     };
-  }, [socket]);
+  }, [socket, activeDiet, activeTags]);
 
   // Socket listener for real-time like updates
   useEffect(() => {

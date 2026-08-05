@@ -47,21 +47,25 @@ export function AuthLayout({ children, title, subtitle }) {
       </div>
 
       {/* Right side - Auth Form */}
-      <div className="w-full lg:w-1/2 flex flex-col justify-center px-8 sm:px-16 md:px-24 xl:px-32 relative">
+      <div className="w-full lg:w-1/2 flex flex-col relative overflow-y-auto">
         {/* Mobile Logo */}
-        <div className="lg:hidden absolute top-8 left-8 flex items-center gap-2">
-          <div className="w-8 h-8 bg-[#FF9F1C] rounded-lg flex items-center justify-center shadow-md">
-            <span className="text-white font-bold text-lg">Z</span>
+        <div className="lg:hidden sticky top-0 z-10 bg-white/95 backdrop-blur-sm border-b border-gray-100 px-6 py-4">
+          <div className="flex items-center gap-2">
+            <div className="w-8 h-8 bg-[#FF9F1C] rounded-lg flex items-center justify-center shadow-md">
+              <span className="text-white font-bold text-lg">Z</span>
+            </div>
+            <span className="text-xl font-bold text-gray-900 tracking-tight">Zymio</span>
           </div>
-          <span className="text-xl font-bold text-gray-900 tracking-tight">Zymio</span>
         </div>
 
-        <div className="max-w-md w-full mx-auto animate-in fade-in slide-in-from-bottom-4 duration-700 ease-out">
-          <div className="mb-8">
-            <h2 className="text-3xl font-bold text-gray-900 mb-2">{title}</h2>
-            <p className="text-gray-500">{subtitle}</p>
+        <div className="flex-1 flex flex-col justify-center px-6 sm:px-12 md:px-20 xl:px-28 py-10 sm:py-12">
+          <div className="max-w-md w-full mx-auto animate-in fade-in slide-in-from-bottom-4 duration-700 ease-out">
+            <div className="mb-8">
+              <h2 className="text-3xl font-bold text-gray-900 mb-2">{title}</h2>
+              <p className="text-gray-500">{subtitle}</p>
+            </div>
+            {children}
           </div>
-          {children}
         </div>
       </div>
     </div>

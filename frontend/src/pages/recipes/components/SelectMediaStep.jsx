@@ -22,7 +22,7 @@ export function SelectMediaStep({ recipeData, setRecipeData }) {
         return { file, preview, originalFile: file, originalPreview: preview, meta };
       } catch (err) {
         console.error("Failed to analyze media", err);
-        return { file, preview, originalFile: file, originalPreview: preview, meta: { type: file.type.startsWith('video/') ? 'video' : 'image' } };
+        return { file, preview, originalFile: file, originalPreview: preview, meta: { type: (file.type.startsWith('video/') || file.name.match(/\.(mp4|mov|webm|avi|mkv)$/i)) ? 'video' : 'image' } };
       }
     });
 

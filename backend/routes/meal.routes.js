@@ -1,10 +1,14 @@
 const express = require('express');
 const router = express.Router();
-const { placeholder } = require('../controllers/meal.controller');
+const auth = require('../middlewares/auth');
+const {
+  getMealPlan,
+  updateMealSlot,
+  removeMealSlot
+} = require('../controllers/meal.controller');
 
-router.get('/', placeholder);
-router.post('/', placeholder);
-router.put('/', placeholder);
-router.delete('/', placeholder);
+router.get('/week', auth, getMealPlan);
+router.put('/', auth, updateMealSlot);
+router.delete('/', auth, removeMealSlot);
 
 module.exports = router;

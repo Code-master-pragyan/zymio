@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Heart, MessageCircle, MoreVertical, Trash2 } from "lucide-react";
+import { Heart, MessageCircle, MoreVertical, Trash2, Play, Copy } from "lucide-react";
 import toast from "react-hot-toast";
 
 export function ProfilePostCard({ recipe, isOwner, onDeleteSuccess, onClick }) {
@@ -34,7 +34,19 @@ export function ProfilePostCard({ recipe, isOwner, onDeleteSuccess, onClick }) {
         onClick={handleClick}
         className="group relative aspect-square w-full cursor-pointer overflow-hidden bg-surface rounded-sm"
       >
-        {recipe.recipeImage ? (
+        {recipe.media && recipe.media.length > 0 ? (
+          recipe.media[0].type === 'video' ? (
+            <div className="relative w-full h-full">
+              <video src={recipe.media[0].url} className="h-full w-full object-cover" preload="metadata" muted />
+              <div className="absolute top-2 right-2"><Play className="w-4 h-4 text-white fill-white drop-shadow-md" /></div>
+            </div>
+          ) : (
+            <div className="relative w-full h-full">
+              <img src={recipe.media[0].url} alt={recipe.title} className="h-full w-full object-cover" loading="lazy" />
+              {recipe.media.length > 1 && <div className="absolute top-2 right-2"><Copy className="w-4 h-4 text-white drop-shadow-md" /></div>}
+            </div>
+          )
+        ) : recipe.recipeImage ? (
           <img
             src={recipe.recipeImage}
             alt={recipe.title}
